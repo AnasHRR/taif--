@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BadgePercent } from "lucide-react";
-import { getOfferBooks } from "@/data/books";
+import { getAllBooks } from "@/lib/books-db";
 import { storeConfig } from "@/config/store";
 import { getBreadcrumbSchema } from "@/lib/schema";
 import { booksCountLabel } from "@/lib/utils";
@@ -38,8 +38,14 @@ export const metadata: Metadata = {
   },
 };
 
+export const dynamic = "force-dynamic";
+
 /** صفحة العروض: نفس متصفّح الكتب مع فلتر «العروض والتخفيضات» مبدئي */
-export default function SpecialOffersPage() {
+export default async function SpecialOffersPage() {
+  const allBooks = await getAllBooks();
+  const offerBooksCount = allBooks.filter(
+    (book) => book.oldPrice !== undefined && book.oldPrice > book.price,
+  ).length;
   const breadcrumbs = getBreadcrumbSchema([
     { name: "الرئيسية", url: "/" },
     { name: "عروض الكتب والتخفيضات", url: "/special-offers" },
@@ -53,7 +59,7 @@ export default function SpecialOffersPage() {
       />
       <PageHero
         title="عروض الكتب والتخفيضات"
-        description={`${booksCountLabel(getOfferBooks().length)} حالياً بأسعار مخفّضة. ابحث، رشّح حسب التصنيف أو السعر، ورتّب النتائج كما يناسبك.`}
+        description={`${booksCountLabel(offerBooksCount)} حالياً بأسعار مخفّضة. ابحث، رشّح حسب التصنيف أو السعر، ورتّب النتائج كما يناسبك.`}
         eyebrow={
           <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-xs font-bold text-gold-light">
             <BadgePercent className="size-3.5" aria-hidden="true" />
@@ -64,7 +70,7 @@ export default function SpecialOffersPage() {
       />
       <div className="shell py-14 sm:py-16">
         <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-white shadow-card" />}>
-          <BooksBrowser presetFilter="offers" />
+          <BooksBrowser books={allBooks} presetFilter="offers" />
         </Suspense>
       </div>
     </>

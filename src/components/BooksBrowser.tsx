@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BookX, Check, RotateCcw, SlidersHorizontal } from "lucide-react";
-import { books, type Book } from "@/data/books";
+import type { Book } from "@/data/books";
 import { categories } from "@/data/categories";
 import { booksCountLabel, cx } from "@/lib/utils";
 import SearchBar from "@/components/SearchBar";
@@ -21,9 +21,6 @@ const sortOptions: { value: SortKey; label: string }[] = [
   { value: "title", label: "الاسم: أبجدياً" },
 ];
 
-const priceFloor = Math.min(...books.map((book) => book.price));
-const priceCeiling = Math.max(...books.map((book) => book.price));
-
 function matchesQuery(book: Book, query: string): boolean {
   const category = categories.find((c) => c.slug === book.category)?.name ?? "";
   return (
@@ -36,6 +33,7 @@ function matchesQuery(book: Book, query: string): boolean {
 }
 
 interface BooksBrowserProps {
+  books: Book[];
   /**
    * فلتر سريع مبدئي يُستخدم عندما لا يحدّده باراميتر (filter) في الرابط —
    * لصفحات مثل /new-arrivals و /special-offers التي لا تمرّر فلترها عبر rewrites.
@@ -48,7 +46,7 @@ interface BooksBrowserProps {
  * يقرأ باراميترات الرابط (?q= &category= &filter=) كنقطة بداية،
  * ويستخدم presetFilter كفلتر مبدئي عندما لا يحدّده الرابط.
  */
-export default function BooksBrowser({ presetFilter }: BooksBrowserProps = {}) {
+export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps) {
   const searchParams = useSearchParams();
   const paramsString = searchParams.toString();
 
@@ -74,6 +72,15 @@ export default function BooksBrowser({ presetFilter }: BooksBrowserProps = {}) {
     const filter = params.get("filter");
     setQuickFilter(filter === "new" || filter === "offers" ? filter : (presetFilter ?? ""));
   }, [paramsString, presetFilter]);
+
+  const { priceFloor, priceCeiling } = useMemo(() => {
+    if (books.length === 0) return { priceFloor: 0, priceCeiling: 0 };
+    const prices = books.map((book) => book.price);
+    return {
+      priceFloor: Math.min(...prices),
+      priceCeiling: Math.max(...prices),
+    };
+  }, [books]);
 
   const results = useMemo(() => {
     const trimmed = query.trim();
@@ -112,7 +119,7 @@ export default function BooksBrowser({ presetFilter }: BooksBrowserProps = {}) {
         sorted.sort((a, b) => Number(b.featured) - Number(a.featured) || b.rating - a.rating);
     }
     return sorted;
-  }, [query, category, quickFilter, sort, minPrice, maxPrice, onlyAvailable]);
+  }, [books, query, category, quickFilter, sort, minPrice, maxPrice, onlyAvailable]);
 
   const hasActiveFilters =
     query.trim() !== "" ||

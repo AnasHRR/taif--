@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import dynamic from "next/dynamic";
+import nextDynamic from "next/dynamic";
 import { ArrowLeft, BadgePercent, Sparkles } from "lucide-react";
-import { getCategoryCounts, getFeaturedBooks, getNewBooks, getOfferBooks } from "@/data/books";
+import {
+  getCategoryCountsFromDb,
+  getFeaturedBooksFromDb,
+  getNewBooksFromDb,
+  getOfferBooksFromDb,
+} from "@/lib/books-db";
 import { categories } from "@/data/categories";
 import { storeConfig } from "@/config/store";
 import Hero from "@/components/Hero";
@@ -18,10 +23,10 @@ import Stars from "@/components/Stars";
  * do not download their JS up front on mobile (TBT / LCP). SSR output
  * is preserved — this only defers hydration, not rendering.
  */
-const QuoteMarquee = dynamic(() => import("@/components/QuoteMarquee"));
-const ScrollRow = dynamic(() => import("@/components/ScrollRow"));
-const WhyChooseUs = dynamic(() => import("@/components/WhyChooseUs"));
-const CTABanner = dynamic(() => import("@/components/CTABanner"));
+const QuoteMarquee = nextDynamic(() => import("@/components/QuoteMarquee"));
+const ScrollRow = nextDynamic(() => import("@/components/ScrollRow"));
+const WhyChooseUs = nextDynamic(() => import("@/components/WhyChooseUs"));
+const CTABanner = nextDynamic(() => import("@/components/CTABanner"));
 
 export const metadata: Metadata = {
   title: {
@@ -55,11 +60,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
-  const counts = getCategoryCounts();
-  const featured = getFeaturedBooks();
-  const newArrivals = getNewBooks();
-  const offers = getOfferBooks(8);
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [counts, featured, newArrivals, offers] = await Promise.all([
+    getCategoryCountsFromDb(),
+    getFeaturedBooksFromDb(),
+    getNewBooksFromDb(),
+    getOfferBooksFromDb(8),
+  ]);
 
   return (
     <>

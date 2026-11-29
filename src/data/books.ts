@@ -14,6 +14,8 @@ export interface Book {
   price: number;
   /** السعر قبل الخصم (اختياري) */
   oldPrice?: number;
+  /** رابط صورة غلاف الكتاب (اختياري — من قاعدة البيانات أو مسار محلي) */
+  image?: string;
   description: string;
   pages: number;
   publisher: string;

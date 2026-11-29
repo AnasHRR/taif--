@@ -101,7 +101,11 @@ export function getBookSchema(book: Book) {
     ...(book.pages && book.pages > 0 ? { numberOfPages: book.pages } : {}),
     ...(book.year && book.year > 0 ? { datePublished: String(book.year) } : {}),
     ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}),
-    image: `${storeConfig.siteUrl}/images/banners/hero.webp`,
+    image: book.image
+      ? book.image.startsWith("http")
+        ? book.image
+        : `${storeConfig.siteUrl}${book.image.startsWith("/") ? book.image : `/${book.image}`}`
+      : `${storeConfig.siteUrl}/images/banners/hero.webp`,
     offers: {
       "@type": "Offer",
       price: book.price,

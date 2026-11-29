@@ -12,7 +12,7 @@ import {
   MessageCircle,
   Tag,
 } from "lucide-react";
-import { books, getBookBySlug, getRelatedBooks } from "@/data/books";
+import { getBookBySlugFromDb, getRelatedBooksFromDb } from "@/lib/books-db";
 import { getCategoryBySlug } from "@/data/categories";
 import { storeConfig } from "@/config/store";
 import { getBookSchema, getBreadcrumbSchema } from "@/lib/schema";
@@ -28,17 +28,14 @@ interface BookPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return books.map((book) => ({ slug: book.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: BookPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const book = getBookBySlug(slug);
+  const book = await getBookBySlugFromDb(slug);
   if (!book) return { title: "الكتاب غير موجود" };
   const category = getCategoryBySlug(book.category);
+  const ogImage = book.image || "/images/banners/hero.webp";
 
   return {
     title: `${book.title} — ${book.author}`,
@@ -53,7 +50,7 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
       url: `${storeConfig.siteUrl}/books/${book.slug}`,
       images: [
         {
-          url: "/images/banners/hero.webp",
+          url: ogImage,
           width: 1600,
           height: 900,
           alt: `${book.title} — ${book.author}`,
@@ -64,7 +61,7 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
       card: "summary_large_image",
       title: `${book.title} — ${book.author} | مكتبة طيف`,
       description: book.description,
-      images: ["/images/banners/hero.webp"],
+      images: [ogImage],
     },
     keywords: [
       book.title,
@@ -80,12 +77,12 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
 
 export default async function BookDetailsPage({ params }: BookPageProps) {
   const { slug } = await params;
-  const book = getBookBySlug(slug);
+  const book = await getBookBySlugFromDb(slug);
   if (!book) notFound();
 
   const category = getCategoryBySlug(book.category);
   const discount = discountPercent(book.price, book.oldPrice);
-  const related = getRelatedBooks(book);
+  const related = await getRelatedBooksFromDb(book);
 
   const bookSchema = getBookSchema(book);
   const breadcrumbItems = [

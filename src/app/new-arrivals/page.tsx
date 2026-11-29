@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Sparkles } from "lucide-react";
-import { getNewBooks } from "@/data/books";
+import { getAllBooks } from "@/lib/books-db";
 import { storeConfig } from "@/config/store";
 import { getBreadcrumbSchema } from "@/lib/schema";
 import { booksCountLabel } from "@/lib/utils";
@@ -35,8 +35,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const dynamic = "force-dynamic";
+
 /** صفحة الكتب الجديدة: نفس متصفّح الكتب مع فلتر «وصل حديثاً» مبدئي */
-export default function NewArrivalsPage() {
+export default async function NewArrivalsPage() {
+  const allBooks = await getAllBooks();
+  const newBooksCount = allBooks.filter((book) => book.isNew).length;
   const breadcrumbs = getBreadcrumbSchema([
     { name: "الرئيسية", url: "/" },
     { name: "أحدث الكتب", url: "/new-arrivals" },
@@ -50,7 +54,7 @@ export default function NewArrivalsPage() {
       />
       <PageHero
         title="أحدث الكتب"
-        description={`رفّ الوافدين الجدد: ${booksCountLabel(getNewBooks().length)} مختارة بعناية. ابحث، رشّح حسب التصنيف أو السعر، ورتّب النتائج كما يناسبك.`}
+        description={`رفّ الوافدين الجدد: ${booksCountLabel(newBooksCount)} مختارة بعناية. ابحث، رشّح حسب التصنيف أو السعر، ورتّب النتائج كما يناسبك.`}
         eyebrow={
           <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-xs font-bold text-gold-light">
             <Sparkles className="size-3.5" aria-hidden="true" />
@@ -61,7 +65,7 @@ export default function NewArrivalsPage() {
       />
       <div className="shell py-14 sm:py-16">
         <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-white shadow-card" />}>
-          <BooksBrowser presetFilter="new" />
+          <BooksBrowser books={allBooks} presetFilter="new" />
         </Suspense>
       </div>
     </>

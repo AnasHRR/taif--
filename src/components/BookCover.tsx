@@ -1,8 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import { getCategoryBySlug } from "@/data/categories";
 import type { Book } from "@/data/books";
 import { cx } from "@/lib/utils";
 
-type CoverBook = Pick<Book, "id" | "title" | "author" | "category">;
+type CoverBook = Pick<Book, "id" | "title" | "author" | "category" | "image">;
 
 interface BookCoverProps {
   book: CoverBook;
@@ -44,9 +47,28 @@ const imprintSizes = {
  * إطار ذهبي مذهّب، نجمة زخرفية، وكعب يميني كما في الكتب العربية.
  */
 export default function BookCover({ book, size = "sm", className }: BookCoverProps) {
+  const [imageFailed, setImageFailed] = useState(false);
   const category = getCategoryBySlug(book.category);
   const palette = category?.palette ?? { from: "#24102f", to: "#54266f" };
   const patternId = `cover-stars-${book.id}`;
+  const hasImage = Boolean(book.image && book.image.trim().length > 0 && !imageFailed);
+
+  if (hasImage) {
+    return (
+      <div
+        className={cx("relative aspect-[3/4] w-full select-none overflow-hidden rounded-lg bg-primary-deep", className)}
+      >
+        <img
+          src={book.image}
+          alt={`غلاف كتاب ${book.title} للمؤلف ${book.author}`}
+          loading={size === "lg" || size === "hero" ? "eager" : "lazy"}
+          decoding="async"
+          onError={() => setImageFailed(true)}
+          className="size-full object-cover"
+        />
+      </div>
+    );
+  }
 
   return (
     <div

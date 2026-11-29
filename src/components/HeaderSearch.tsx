@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookSearch, CornerDownLeft } from "lucide-react";
-import { books } from "@/data/books";
+import type { Book } from "@/data/books";
 import { getCategoryBySlug } from "@/data/categories";
 import { formatPrice } from "@/lib/utils";
 import SearchBar from "@/components/SearchBar";
@@ -19,6 +19,25 @@ interface HeaderSearchProps {
 export default function HeaderSearch({ open, onClose }: HeaderSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [books, setBooks] = useState<Book[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    fetch("/api/books", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Failed to load books"))))
+      .then((data: { books?: Book[] }) => {
+        if (!cancelled && Array.isArray(data.books)) {
+          setBooks(data.books);
+        }
+      })
+      .catch(() => {
+        // Ignore transient search fetch errors
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -51,7 +70,7 @@ export default function HeaderSearch({ open, onClose }: HeaderSearchProps) {
         );
       })
       .slice(0, 6);
-  }, [query]);
+  }, [books, query]);
 
   if (!open) return null;
 

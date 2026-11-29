@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LayoutGrid } from "lucide-react";
 import { categories } from "@/data/categories";
-import { getCategoryCounts } from "@/data/books";
+import { getCategoryCountsFromDb } from "@/lib/books-db";
 import { storeConfig } from "@/config/store";
 import { getBreadcrumbSchema } from "@/lib/schema";
 import PageHero from "@/components/PageHero";
@@ -38,8 +38,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CategoriesPage() {
-  const counts = getCategoryCounts();
+export const dynamic = "force-dynamic";
+
+export default async function CategoriesPage() {
+  const counts = await getCategoryCountsFromDb();
   const breadcrumbs = getBreadcrumbSchema([
     { name: "الرئيسية", url: "/" },
     { name: "تصنيفات الكتب", url: "/categories" },

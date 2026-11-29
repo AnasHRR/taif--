@@ -10,7 +10,7 @@ import type { Book } from "@/data/books";
  */
 export type CartBook = Pick<
   Book,
-  "id" | "slug" | "title" | "author" | "category" | "price" | "oldPrice"
+  "id" | "slug" | "title" | "author" | "category" | "price" | "oldPrice" | "image"
 >;
 
 export function toCartBook(book: Book): CartBook {
@@ -22,6 +22,7 @@ export function toCartBook(book: Book): CartBook {
     category: book.category,
     price: book.price,
     oldPrice: book.oldPrice,
+    ...(book.image ? { image: book.image } : {}),
   };
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Library } from "lucide-react";
-import { books } from "@/data/books";
+import { getAllBooks } from "@/lib/books-db";
 import { storeConfig } from "@/config/store";
 import { getBreadcrumbSchema } from "@/lib/schema";
 import { booksCountLabel } from "@/lib/utils";
@@ -51,7 +51,10 @@ function BrowserFallback() {
   );
 }
 
-export default function BooksPage() {
+export const dynamic = "force-dynamic";
+
+export default async function BooksPage() {
+  const books = await getAllBooks();
   const breadcrumbs = getBreadcrumbSchema([
     { name: "الرئيسية", url: "/" },
     { name: "جميع الكتب", url: "/books" },
@@ -76,7 +79,7 @@ export default function BooksPage() {
       />
       <div className="shell py-14 sm:py-16">
         <Suspense fallback={<BrowserFallback />}>
-          <BooksBrowser />
+          <BooksBrowser books={books} />
         </Suspense>
       </div>
     </>
