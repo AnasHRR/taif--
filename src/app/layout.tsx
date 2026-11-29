@@ -134,7 +134,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // dark-mode add-ons) inject attributes onto <html>/<body> before React
     // hydrates. Ignoring those attribute diffs is the recommended fix for
     // extension-caused hydration errors; it does not silence real app diffs.
-    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${cairo.variable} ${tajawal.variable}`}>
+    <html lang="ar" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning className={`${cairo.variable} ${tajawal.variable}`}>
       <head>
         <script
           type="application/ld+json"

@@ -50,23 +50,31 @@ const nextConfig: NextConfig = {
     // stylesheet request (≈80 ms on mobile) for these fully static pages.
     inlineCss: true,
   },
-  async headers() {
-    return [
-      {
-        source: "/_next/static/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
-      {
-        source: "/images/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
-      {
-        source: "/:file(favicon-32\\.png|apple-touch-icon\\.png)",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
-    ];
-  },
-  poweredByHeader: false,
+  
+async headers() {
+  return [
+    {
+      source: "/images/:path*",
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=31536000, immutable",
+        },
+      ],
+    },
+    {
+      source: "/:file(favicon-32\\.png|apple-touch-icon\\.png)",
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=31536000, immutable",
+        },
+      ],
+    },
+  ];
+},
+poweredByHeader: false,
+
 
   /**
    * روابط عامة أنيقة تعيد التوجيه داخلياً إلى الصفحات الحقيقية.
