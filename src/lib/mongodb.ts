@@ -8,10 +8,10 @@ const DEFAULT_DB_NAME = "taif_bookstore";
 const DEFAULT_COLLECTION_NAME = "books";
 
 function getMongoUri(): string {
-  const uri = process.env.MONGODB_URI?.trim();
+  const uri = process.env.TAIF_ANAS_MONGODB_URI?.trim();
   if (!uri) {
     throw new Error(
-      "MONGODB_URI is not set. Add MONGODB_URI to your .env.local or environment variables.",
+      "TAIF_ANAS_MONGODB_URI is not set. Add TAIF_ANAS_MONGODB_URI to your .env.local or environment variables.",
     );
   }
   return uri;
