@@ -11,11 +11,11 @@ const DEFAULT_COLLECTION_NAME = "books";
 
 // Get MongoDB connection string from environment variables
 function getMongoUri(): string {
-  const uri = process.env.TAIF_ANAS_MONGODB_URI?.trim();
+  const uri = process.env.MONGODB_URI?.trim();
 
   if (!uri) {
     throw new Error(
-      "TAIF_ANAS_MONGODB_URI is not set. Please configure it in Vercel Environment Variables or .env.local."
+      "MONGODB_URI is not set. Please configure it in Vercel Environment Variables or .env.local."
     );
   }
 
