@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, MessageCircle, Sparkles } from "lucide-react";
-import { getFeaturedBooksFromDb } from "@/lib/books-db";
+import { getFeaturedBooks } from "@/data/books";
 import { buildGreetingMessage, getWhatsAppUrl } from "@/lib/whatsapp";
 import Reveal from "@/components/Reveal";
 import Stars from "@/components/Stars";
@@ -23,8 +23,8 @@ const floatingCoverStyles = [
 ];
 
 /** لافتة الختام الفاخرة: دعوة أخيرة للانطلاق في رحلة القراءة */
-export default async function CTABanner() {
-  const featured = await getFeaturedBooksFromDb(3);
+export default function CTABanner() {
+  const featured = getFeaturedBooks(3);
 
   return (
     <section className="shell pb-24">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { preload } from "react-dom";
 import { ArrowLeft, ChevronDown, MessageCircle, Sparkles } from "lucide-react";
-import { getFeaturedBooksFromDb } from "@/lib/books-db";
+import { getFeaturedBooks } from "@/data/books";
 import { buildGreetingMessage, getWhatsAppUrl } from "@/lib/whatsapp";
 import Stars from "@/components/Stars";
 import BookCover from "@/components/BookCover";
@@ -12,8 +12,8 @@ const floatingCoverStyles = [
   "left-[28%] bottom-[4%] w-44 xl:w-52 [--tilt:4deg] animate-float-slow [animation-delay:1.6s]",
 ];
 
-export default async function Hero() {
-  const featured = await getFeaturedBooksFromDb(3);
+export default function Hero() {
+  const featured = getFeaturedBooks(3);
 
   // Preload the exact hero derivative each viewport will use, so the LCP image
   // starts downloading during HTML parsing instead of after CSS/JS. React

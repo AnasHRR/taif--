@@ -9,8 +9,6 @@ import SectionHeading from "@/components/SectionHeading";
 import Reveal from "@/components/Reveal";
 import CTABanner from "@/components/CTABanner";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "من نحن",
   description:

@@ -1,19 +1,14 @@
 import type { MetadataRoute } from "next";
 import { storeConfig } from "@/config/store";
-import { getAllBooks } from "@/lib/books-db";
+import { getAllBooks } from "@/data/books";
 import { categories } from "@/data/categories";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = storeConfig.siteUrl;
   const now = new Date();
-  let books: Awaited<ReturnType<typeof getAllBooks>> = [];
-  try {
-    books = await getAllBooks();
-  } catch {
-    books = [];
-  }
+  const books = getAllBooks();
 
   // 1. الصفحات الأساسية المفهرسة
   const coreRoutes: MetadataRoute.Sitemap = [

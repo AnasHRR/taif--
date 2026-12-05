@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
@@ -13,16 +14,56 @@ interface PageHeroProps {
   description?: string;
   eyebrow?: ReactNode;
   crumbs?: Crumb[];
+  /** فيديو خلفية محلي (MP4) — يُستخدم في ترويسة المكتبة */
+  videoSrc?: string;
+  /** صورة مصغّرة تظهر أثناء تحميل الفيديو أو عند تقليل الحركة */
+  posterSrc?: string;
 }
 
 /** ترويسة الصفحات الداخلية: خلفية كونية + مسار تنقّل */
-export default function PageHero({ title, description, eyebrow, crumbs }: PageHeroProps) {
+export default function PageHero({
+  title,
+  description,
+  eyebrow,
+  crumbs,
+  videoSrc,
+  posterSrc,
+}: PageHeroProps) {
   return (
     <section className="stars-pattern relative overflow-hidden bg-primary py-14 text-cream sm:py-16">
+      {videoSrc ? (
+        <>
+          {posterSrc ? (
+            <Image
+              src={posterSrc}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes="100vw"
+              className="object-cover"
+            />
+          ) : null}
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={posterSrc}
+            aria-hidden="true"
+            className="absolute inset-0 size-full object-cover motion-reduce:hidden"
+          >
+            <source src={videoSrc} type="video/mp4" />
+          </video>
+        </>
+      ) : null}
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-b from-primary-deep/80 via-transparent to-primary-deep/60"
       />
+      {videoSrc ? (
+        <div aria-hidden="true" className="absolute inset-0 bg-primary/20 mix-blend-multiply" />
+      ) : null}
       <Stars count={20} />
       <div aria-hidden="true" className="absolute -top-24 right-1/4 size-72 rounded-full bg-gold/12 blur-3xl" />
       <div aria-hidden="true" className="absolute -bottom-28 left-1/6 size-72 rounded-full bg-secondary/40 blur-3xl" />

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, getCategoryBySlug } from "@/data/categories";
-import { getBooksByCategoryFromDb, getCategoryCountsFromDb } from "@/lib/books-db";
+import { getBooksByCategory, getCategoryCounts } from "@/data/books";
 import { storeConfig } from "@/config/store";
 import { getBreadcrumbSchema } from "@/lib/schema";
 import { getCategoryIcon } from "@/lib/category-icons";
@@ -14,8 +14,6 @@ import Reveal from "@/components/Reveal";
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
 }
-
-export const dynamic = "force-dynamic";
 
 export const dynamicParams = false;
 
@@ -63,10 +61,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const category = getCategoryBySlug(slug);
   if (!category) notFound();
 
-  const [categoryBooks, counts] = await Promise.all([
-    getBooksByCategoryFromDb(slug),
-    getCategoryCountsFromDb(),
-  ]);
+  const categoryBooks = getBooksByCategory(slug);
+  const counts = getCategoryCounts();
   const Icon = getCategoryIcon(slug);
 
   const breadcrumbs = getBreadcrumbSchema([

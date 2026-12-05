@@ -4,10 +4,6 @@
 
 [build]
   command = "npm run build"
-  # MONGODB_DB / MONGODB_COLLECTION hold plain database & collection names
-  # (not credentials); they also appear as code fallbacks, so the scanner
-  # flags them. Omit them — MONGODB_URI remains fully scanned.
-  environment = { SECRETS_SCAN_OMIT_KEYS = "MONGODB_DB,MONGODB_COLLECTION" }
 
 [[headers]]
   for = "/_next/static/*"

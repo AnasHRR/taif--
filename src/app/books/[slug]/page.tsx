@@ -12,7 +12,7 @@ import {
   MessageCircle,
   Tag,
 } from "lucide-react";
-import { getBookBySlugFromDb, getRelatedBooksFromDb } from "@/lib/books-db";
+import { books, getBookBySlug, getRelatedBooks } from "@/data/books";
 import { getCategoryBySlug } from "@/data/categories";
 import { storeConfig } from "@/config/store";
 import { getBookSchema, getBreadcrumbSchema } from "@/lib/schema";
@@ -28,11 +28,13 @@ interface BookPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return books.map((book) => ({ slug: book.slug }));
+}
 
 export async function generateMetadata({ params }: BookPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const book = await getBookBySlugFromDb(slug);
+  const book = getBookBySlug(slug);
   if (!book) return { title: "الكتاب غير موجود" };
   const category = getCategoryBySlug(book.category);
   const ogImage = book.image || "/images/banners/hero.webp";
@@ -77,12 +79,12 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
 
 export default async function BookDetailsPage({ params }: BookPageProps) {
   const { slug } = await params;
-  const book = await getBookBySlugFromDb(slug);
+  const book = getBookBySlug(slug);
   if (!book) notFound();
 
   const category = getCategoryBySlug(book.category);
   const discount = discountPercent(book.price, book.oldPrice);
-  const related = await getRelatedBooksFromDb(book);
+  const related = getRelatedBooks(book);
 
   const bookSchema = getBookSchema(book);
   const breadcrumbItems = [

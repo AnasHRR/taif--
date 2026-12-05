@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Sparkles } from "lucide-react";
-import { getAllBooks } from "@/lib/books-db";
+import { getAllBooks } from "@/data/books";
 import { storeConfig } from "@/config/store";
 import { getBreadcrumbSchema } from "@/lib/schema";
 import { booksCountLabel } from "@/lib/utils";
@@ -35,11 +35,9 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
-
 /** صفحة الكتب الجديدة: نفس متصفّح الكتب مع فلتر «وصل حديثاً» مبدئي */
-export default async function NewArrivalsPage() {
-  const allBooks = await getAllBooks();
+export default function NewArrivalsPage() {
+  const allBooks = getAllBooks();
   const newBooksCount = allBooks.filter((book) => book.isNew).length;
   const breadcrumbs = getBreadcrumbSchema([
     { name: "الرئيسية", url: "/" },

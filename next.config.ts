@@ -6,7 +6,7 @@ import type { NextConfig } from "next";
  * This project is a 100% static frontend. There is no database,
  * no API and no server runtime dependency.
  *
- * To generate a fully static site (deployable to Netlify / Vercel /
+ * To generate a fully static site (deployable to Netlify /
  * GitHub Pages), run:
  *
  *     NEXT_OUTPUT=export npm run build

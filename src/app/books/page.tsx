@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Library } from "lucide-react";
-import { getAllBooks } from "@/lib/books-db";
+import { getAllBooks } from "@/data/books";
 import { storeConfig } from "@/config/store";
 import { getBreadcrumbSchema } from "@/lib/schema";
 import { booksCountLabel } from "@/lib/utils";
@@ -51,10 +51,8 @@ function BrowserFallback() {
   );
 }
 
-export const dynamic = "force-dynamic";
-
-export default async function BooksPage() {
-  const books = await getAllBooks();
+export default function BooksPage() {
+  const books = getAllBooks();
   const breadcrumbs = getBreadcrumbSchema([
     { name: "الرئيسية", url: "/" },
     { name: "جميع الكتب", url: "/books" },
@@ -67,6 +65,8 @@ export default async function BooksPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
       <PageHero
+        videoSrc="/videos/library-hero.mp4"
+        posterSrc="/images/banners/library-hero-poster.webp"
         title="جميع الكتب"
         description={`رفوفنا بين يديك: ${booksCountLabel(books.length)} مختارة بعناية. ابحث، رشّح حسب التصنيف أو السعر، ورتّب النتائج كما يناسبك.`}
         eyebrow={

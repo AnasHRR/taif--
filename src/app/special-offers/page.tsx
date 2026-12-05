@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BadgePercent } from "lucide-react";
-import { getAllBooks } from "@/lib/books-db";
+import { getAllBooks } from "@/data/books";
 import { storeConfig } from "@/config/store";
 import { getBreadcrumbSchema } from "@/lib/schema";
 import { booksCountLabel } from "@/lib/utils";
@@ -38,11 +38,9 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
-
 /** صفحة العروض: نفس متصفّح الكتب مع فلتر «العروض والتخفيضات» مبدئي */
-export default async function SpecialOffersPage() {
-  const allBooks = await getAllBooks();
+export default function SpecialOffersPage() {
+  const allBooks = getAllBooks();
   const offerBooksCount = allBooks.filter(
     (book) => book.oldPrice !== undefined && book.oldPrice > book.price,
   ).length;

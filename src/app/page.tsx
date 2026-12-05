@@ -3,11 +3,11 @@ import Link from "next/link";
 import nextDynamic from "next/dynamic";
 import { ArrowLeft, BadgePercent, Sparkles } from "lucide-react";
 import {
-  getCategoryCountsFromDb,
-  getFeaturedBooksFromDb,
-  getNewBooksFromDb,
-  getOfferBooksFromDb,
-} from "@/lib/books-db";
+  getCategoryCounts,
+  getFeaturedBooks,
+  getNewBooks,
+  getOfferBooks,
+} from "@/data/books";
 import { categories } from "@/data/categories";
 import { storeConfig } from "@/config/store";
 import Hero from "@/components/Hero";
@@ -60,15 +60,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage() {
-  const [counts, featured, newArrivals, offers] = await Promise.all([
-    getCategoryCountsFromDb(),
-    getFeaturedBooksFromDb(),
-    getNewBooksFromDb(),
-    getOfferBooksFromDb(8),
-  ]);
+export default function HomePage() {
+  const counts = getCategoryCounts();
+  const featured = getFeaturedBooks(8);
+  const newArrivals = getNewBooks();
+  const offers = getOfferBooks(8);
 
   return (
     <>
