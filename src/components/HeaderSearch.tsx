@@ -7,6 +7,7 @@ import { BookSearch, CornerDownLeft } from "lucide-react";
 import { books as allBooks } from "@/data/books";
 import { getCategoryBySlug } from "@/data/categories";
 import { formatPrice } from "@/lib/utils";
+import { getBookPath } from "@/lib/book-tokens";
 import SearchBar from "@/components/SearchBar";
 import BookCover from "@/components/BookCover";
 
@@ -81,7 +82,7 @@ export default function HeaderSearch({ open, onClose }: HeaderSearchProps) {
                   {results.map((book) => (
                     <li key={book.id}>
                       <Link
-                        href={`/library/${book.slug}`}
+                        href={getBookPath(book)}
                         onClick={onClose}
                         className="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-sand"
                       >

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { booksCountLabel, cx, formatPrice } from "@/lib/utils";
+import { getBookPath } from "@/lib/book-tokens";
 import BookCover from "@/components/BookCover";
 
 /** درج سلة المشتريات الجانبي — ينزلق من الطرف الأيسر (نهاية الاتجاه العربي) */
@@ -98,14 +99,14 @@ export default function ShoppingCart() {
             <ul className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
               {items.map(({ book, quantity }) => (
                 <li key={book.id} className="flex gap-3.5 rounded-2xl bg-white p-3 shadow-card">
-                  <Link href={`/library/${book.slug}`} onClick={closeCart} className="block w-16 shrink-0">
+                  <Link href={getBookPath(book)} onClick={closeCart} className="block w-16 shrink-0">
                     <BookCover book={book} size="xs" className="rounded-md shadow-card" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <Link
-                          href={`/library/${book.slug}`}
+                          href={getBookPath(book)}
                           onClick={closeCart}
                           className="line-clamp-1 font-display text-sm font-bold text-ink transition-colors hover:text-secondary"
                         >

@@ -20,6 +20,7 @@ import {
 } from "@/lib/secure-share";
 import { buildBookInquiryMessage, getWhatsAppUrl } from "@/lib/whatsapp";
 import { booksCountLabel, formatPrice } from "@/lib/utils";
+import { getBookPath } from "@/lib/book-tokens";
 import BookCover from "@/components/BookCover";
 
 type ViewState =
@@ -159,12 +160,12 @@ export default function SharedLinkView() {
       <div className="mt-5 overflow-hidden rounded-3xl border border-primary/8 bg-white shadow-card">
         {isBook ? (
           <div className="grid gap-5 p-5 sm:grid-cols-[9rem_1fr] sm:gap-7 sm:p-7">
-            <Link href={`/library/${first.book.slug}`} className="mx-auto block w-32 sm:mx-0 sm:w-full">
+            <Link href={getBookPath(first.book)} className="mx-auto block w-32 sm:mx-0 sm:w-full">
               <BookCover book={first.book} size="sm" className="shadow-card" />
             </Link>
             <div className="min-w-0 text-center sm:text-start">
               <Link
-                href={`/library/${first.book.slug}`}
+                href={getBookPath(first.book)}
                 className="font-display text-xl font-black leading-snug text-primary transition-colors hover:text-secondary sm:text-2xl"
               >
                 {first.book.title}
@@ -190,12 +191,12 @@ export default function SharedLinkView() {
             <ul className="divide-y divide-primary/8">
               {payload.items.map(({ book, quantity }) => (
                 <li key={book.id} className="flex gap-3.5 p-4 sm:gap-5 sm:p-5">
-                  <Link href={`/library/${book.slug}`} className="block w-16 shrink-0">
+                  <Link href={getBookPath(book)} className="block w-16 shrink-0">
                     <BookCover book={book} size="xs" className="rounded-md shadow-card" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col justify-center">
                     <Link
-                      href={`/library/${book.slug}`}
+                      href={getBookPath(book)}
                       className="line-clamp-1 font-display text-sm font-extrabold text-ink transition-colors hover:text-secondary sm:text-base"
                     >
                       {book.title}

@@ -5,6 +5,8 @@ import { MessageCircle, Minus, Plus } from "lucide-react";
 import type { Book } from "@/data/books";
 import AddToCartButton from "@/components/AddToCartButton";
 import SecureShareButton from "@/components/SecureShareButton";
+import CopyBookLinkButton from "@/components/CopyBookLinkButton";
+import { getBookPath } from "@/lib/book-tokens";
 import { buildBookInquiryMessage, getWhatsAppUrl } from "@/lib/whatsapp";
 
 interface BookActionsProps {
@@ -58,6 +60,8 @@ export default function BookActions({ book }: BookActionsProps) {
         <MessageCircle className="size-4.5" aria-hidden="true" />
         {book.available ? "اطلب الآن عبر واتساب" : "استفسر عن التوفر عبر واتساب"}
       </a>
+
+      <CopyBookLinkButton path={getBookPath(book)} />
 
       <SecureShareButton
         kind="book"

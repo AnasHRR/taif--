@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Book } from "@/data/books";
 import { getCategoryBySlug } from "@/data/categories";
 import { cx, discountPercent, formatPrice } from "@/lib/utils";
+import { getBookPath } from "@/lib/book-tokens";
 import BookCover from "@/components/BookCover";
 import AddToCartButton from "@/components/AddToCartButton";
 import RatingStars from "@/components/RatingStars";
@@ -21,7 +22,7 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
   return (
     <article className={cx("group flex flex-col", className)}>
       <Link
-        href={`/library/${book.slug}`}
+        href={getBookPath(book)}
         className="relative block outline-none"
         aria-label={`تفاصيل كتاب ${book.title}`}
       >
@@ -72,7 +73,7 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
 
         <h3 className="font-display text-[15px] font-bold leading-6">
           <Link
-            href={`/library/${book.slug}`}
+            href={getBookPath(book)}
             className={cx(
               "line-clamp-1 transition-colors",
               dark ? "text-cream group-hover:text-gold-light" : "text-ink group-hover:text-secondary",

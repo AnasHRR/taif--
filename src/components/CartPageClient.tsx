@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { booksCountLabel, formatPrice } from "@/lib/utils";
+import { getBookPath } from "@/lib/book-tokens";
 import BookCover from "@/components/BookCover";
 import CheckoutForm from "@/components/CheckoutForm";
 import SecureShareButton from "@/components/SecureShareButton";
@@ -82,14 +83,14 @@ export default function CartPageClient() {
               key={book.id}
               className="flex gap-4 rounded-3xl border border-primary/8 bg-white p-4 shadow-card sm:items-center sm:gap-6 sm:p-5"
             >
-              <Link href={`/library/${book.slug}`} className="block w-20 shrink-0 sm:w-24">
+              <Link href={getBookPath(book)} className="block w-20 shrink-0 sm:w-24">
                 <BookCover book={book} size="xs" className="rounded-lg shadow-card" />
               </Link>
 
               <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <Link
-                    href={`/library/${book.slug}`}
+                    href={getBookPath(book)}
                     className="line-clamp-1 font-display text-base font-extrabold text-ink transition-colors hover:text-secondary"
                   >
                     {book.title}

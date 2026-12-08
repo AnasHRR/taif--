@@ -14,6 +14,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "tokens": "node scripts/generate-book-tokens.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -96,7 +96,9 @@ poweredByHeader: false,
   async rewrites() {
     return [
       { source: "/library", destination: "/books" },
-      { source: "/library/:slug", destination: "/books/:slug" },
+      // صفحات الكتب نفسها لم تعد تمر من هنا: المسار الفعلي هو
+      // src/app/library/[token]/page.tsx، وهو يتولى أيضاً تحويل الروابط
+      // القديمة `/library/<slug>` إلى الرمز الآمن.
       { source: "/explore", destination: "/categories" },
       { source: "/explore/:slug", destination: "/categories/:slug" },
       { source: "/our-story", destination: "/about" },

@@ -1,4 +1,5 @@
 import { storeConfig } from "@/config/store";
+import { getBookPath } from "@/lib/book-tokens";
 import type { Book } from "@/data/books";
 
 /**
@@ -89,9 +90,9 @@ export function getBookSchema(book: Book) {
   return {
     "@context": "https://schema.org",
     "@type": "Book",
-    "@id": `${storeConfig.siteUrl}/books/${book.slug}#book`,
+    "@id": `${storeConfig.siteUrl}${getBookPath(book)}#book`,
     name: book.title,
-    url: `${storeConfig.siteUrl}/books/${book.slug}`,
+    url: `${storeConfig.siteUrl}${getBookPath(book)}`,
     description: book.description,
     author: {
       "@type": "Person",
@@ -113,7 +114,7 @@ export function getBookSchema(book: Book) {
       availability: book.available
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      url: `${storeConfig.siteUrl}/books/${book.slug}`,
+      url: `${storeConfig.siteUrl}${getBookPath(book)}`,
       seller: {
         "@id": `${storeConfig.siteUrl}/#organization`,
       },

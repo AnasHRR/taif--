@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { storeConfig } from "@/config/store";
 import { getAllBooks } from "@/data/books";
 import { categories } from "@/data/categories";
+import { getBookPath } from "@/lib/book-tokens";
 
 export const dynamic = "force-static";
 
@@ -65,8 +66,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // 3. صفحات تفاصيل الكتب الفردية
+  // الروابط القديمة /books/<slug> لا تُدرَج: كل كتاب له رابط رمزي واحد
   const bookRoutes: MetadataRoute.Sitemap = books.map((book) => ({
-    url: `${baseUrl}/books/${book.slug}`,
+    url: `${baseUrl}${getBookPath(book)}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.7,
