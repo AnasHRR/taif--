@@ -7,6 +7,7 @@ import { useCart } from "@/hooks/useCart";
 import { booksCountLabel, formatPrice } from "@/lib/utils";
 import BookCover from "@/components/BookCover";
 import CheckoutForm from "@/components/CheckoutForm";
+import SecureShareButton from "@/components/SecureShareButton";
 
 /** صفحة السلة الكاملة: العناصر + الخلاصة + نموذج إتمام الطلب عبر واتساب */
 export default function CartPageClient() {
@@ -162,6 +163,15 @@ export default function CartPageClient() {
               <dd className="font-display text-2xl font-black text-gradient-gold">{formatPrice(total)}</dd>
             </div>
           </dl>
+
+          <div className="mt-5 border-t border-dashed border-primary/15 pt-4">
+            <SecureShareButton
+              kind="cart"
+              items={items}
+              label="مشاركة السلة برابط مشفّر"
+              whatsappIntro="هذه قائمة كتب اخترتها من مكتبة طيف:"
+            />
+          </div>
         </section>
 
         <section

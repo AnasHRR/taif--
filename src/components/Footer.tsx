@@ -156,12 +156,35 @@ export default function Footer() {
       </div>
 
       <div className="relative border-t border-cream/10">
-        <div className="shell flex flex-col items-center justify-between gap-3 py-5 text-center text-xs text-cream/50 sm:flex-row">
+        <div className="shell flex flex-col items-center justify-between gap-4 py-5 text-center text-xs text-cream/50 sm:flex-row sm:gap-6">
           <p>© 2025 {storeConfig.name} — جميع الحقوق محفوظة.</p>
           <p className="inline-flex items-center gap-1.5">
             <MessageCircle className="size-3.5 text-gold" aria-hidden="true" />
             الطلب والتأكيد النهائي يتمان حصرياً عبر واتساب — لا حاجة لأي حساب أو تسجيل
           </p>
+          <div
+            className="inline-flex shrink-0 items-center gap-2.5"
+            title="Powered by Nexora"
+          >
+            <Image
+              src="/images/nexora-logo.webp"
+              alt=""
+              width={64}
+              height={33}
+              sizes="64px"
+              fetchPriority="low"
+              className="h-8 w-auto object-contain drop-shadow-[0_0_10px_rgba(37,99,235,0.35)]"
+              loading="lazy"
+            />
+            <span className="text-start leading-tight" dir="ltr">
+              <span className="block text-[9px] tracking-[0.2em] text-cream/40 uppercase">
+                Powered by
+              </span>
+              <span className="block font-display text-[11px] font-extrabold tracking-[0.22em] text-cream/70">
+                NEXORA
+              </span>
+            </span>
+          </div>
         </div>
       </div>
     </footer>
