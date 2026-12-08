@@ -63,9 +63,9 @@ const values = [
 ];
 
 const stats = [
-  { value: "+25", label: "كتاب مختار بعناية" },
+  { value: "+50", label: "كتاب مختار بعناية" },
   { value: "8", label: "أجنحة متنوعة" },
-  { value: "+900", label: "قارئ سعيد" },
+  { value: "+1200", label: "قارئ سعيد" },
   { value: "48h", label: "متوسط زمن التوصيل" },
 ];
 
