@@ -106,13 +106,13 @@ export default function ContactPage() {
                 href={channel.href}
                 target={channel.external ? "_blank" : undefined}
                 rel={channel.external ? "noopener noreferrer" : undefined}
-                className="group flex h-full flex-col rounded-3xl border border-primary/8 bg-white p-6 text-center shadow-card transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-luxe"
+                className="group flex h-full flex-col rounded-3xl border border-line bg-surface p-6 text-center shadow-card transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-luxe"
               >
                 <span className="mx-auto grid size-13 place-items-center rounded-2xl bg-gradient-to-br from-gold to-gold-deep text-primary shadow-gold transition-transform duration-500 group-hover:scale-110">
                   <channel.icon className="size-6" aria-hidden="true" />
                 </span>
-                <h2 className="mt-4 font-display text-lg font-extrabold text-primary">{channel.title}</h2>
-                <p className="mt-1.5 text-sm font-bold text-secondary" dir="ltr">
+                <h2 className="mt-4 font-display text-lg font-extrabold text-heading">{channel.title}</h2>
+                <p className="mt-1.5 text-sm font-bold text-accent" dir="ltr">
                   {channel.value}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-mist">{channel.hint}</p>
@@ -124,8 +124,8 @@ export default function ContactPage() {
         {/* النموذج + معلومات */}
         <div className="mt-14 grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <Reveal>
-            <section aria-label="نموذج التواصل" className="rounded-3xl border border-primary/8 bg-white p-6 shadow-card sm:p-8">
-              <h2 className="font-display text-xl font-extrabold text-primary">أرسل لنا رسالة</h2>
+            <section aria-label="نموذج التواصل" className="rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
+              <h2 className="font-display text-xl font-extrabold text-heading">أرسل لنا رسالة</h2>
               <p className="mt-2 text-sm leading-6 text-mist">
                 اكتب اسمك ورسالتك، وسنفتح واتساب برسالة جاهزة — أسرع من أي نموذج تقليدي.
               </p>
@@ -187,7 +187,7 @@ export default function ContactPage() {
 
               {/* ملاحظة الطلب */}
               <div className="rounded-3xl border border-gold/30 bg-gold/10 p-6">
-                <h3 className="flex items-center gap-2 font-display text-base font-extrabold text-primary">
+                <h3 className="flex items-center gap-2 font-display text-base font-extrabold text-heading">
                   <MessageCircle className="size-5 text-gold-deep" aria-hidden="true" />
                   ملاحظة مهمة حول الطلبات
                 </h3>

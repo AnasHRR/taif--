@@ -27,7 +27,7 @@ export default function SectionHeading({
             "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold tracking-wide",
             dark
               ? "border-gold/40 bg-gold/10 text-gold-light"
-              : "border-secondary/20 bg-secondary/5 text-secondary",
+              : "border-secondary/20 bg-secondary/5 text-accent",
           )}
         >
           <Sparkle className="size-3.5" aria-hidden="true" />
@@ -37,7 +37,7 @@ export default function SectionHeading({
       <h2
         className={cx(
           "mt-4 font-display text-3xl font-extrabold leading-snug sm:text-4xl",
-          dark ? "text-cream" : "text-primary",
+          dark ? "text-cream" : "text-heading",
         )}
       >
         {title}

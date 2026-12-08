@@ -41,7 +41,7 @@ export default function SearchBar({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label="بحث في الكتب"
-        className="w-full rounded-full border border-primary/15 bg-white py-3 pe-11 ps-11 text-sm text-ink shadow-card outline-none transition-all duration-300 placeholder:text-mist/70 focus:border-gold focus:ring-2 focus:ring-gold/40 [&::-webkit-search-cancel-button]:hidden"
+        className="w-full rounded-full border border-line-strong bg-surface py-3 pe-11 ps-11 text-sm text-ink shadow-card outline-none transition-all duration-300 placeholder:text-mist/70 focus:border-gold focus:ring-2 focus:ring-gold/40 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button

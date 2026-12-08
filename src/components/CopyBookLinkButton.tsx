@@ -72,7 +72,7 @@ export default function CopyBookLinkButton({ path, className }: CopyBookLinkButt
         "inline-flex items-center gap-2.5 rounded-full border-2 px-6 py-3 text-sm font-extrabold transition-all duration-300 hover:-translate-y-0.5",
         status === "copied"
           ? "border-emerald-500/60 bg-emerald-50 text-emerald-700"
-          : "border-primary/15 bg-white text-primary hover:border-gold/70 hover:bg-gold/10",
+          : "border-line-strong bg-surface text-heading hover:border-gold/70 hover:bg-gold/10",
         className,
       )}
     >

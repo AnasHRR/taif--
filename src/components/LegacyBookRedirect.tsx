@@ -32,7 +32,7 @@ export default function LegacyBookRedirect({ href, bookTitle }: LegacyBookRedire
       <span className="grid size-16 place-items-center rounded-full bg-gold/15 text-gold-deep">
         <BookOpen className="size-8" aria-hidden="true" />
       </span>
-      <h1 className="mt-5 font-display text-xl font-extrabold text-primary">
+      <h1 className="mt-5 font-display text-xl font-extrabold text-heading">
         جارٍ نقلك إلى صفحة «{bookTitle}»
       </h1>
       <p className="mt-2 flex items-center gap-2 text-sm text-mist">

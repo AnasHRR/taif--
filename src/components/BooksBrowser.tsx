@@ -143,13 +143,13 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
       "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-all duration-300",
       active
         ? "border-primary bg-primary text-cream shadow-card"
-        : "border-primary/15 bg-white text-ink/70 hover:border-gold hover:text-primary",
+        : "border-line-strong bg-surface text-ink/70 hover:border-gold hover:text-heading",
     );
 
   return (
     <div>
       {/* لوحة الأدوات */}
-      <div className="rounded-3xl border border-primary/8 bg-white p-5 shadow-card sm:p-6">
+      <div className="rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <SearchBar value={query} onChange={setQuery} className="flex-1" />
           <label className="relative block sm:w-52">
@@ -161,7 +161,7 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value as SortKey)}
-              className="w-full appearance-none rounded-full border border-primary/15 bg-white py-3 pe-4 ps-11 text-sm font-semibold text-ink shadow-card outline-none transition-all duration-300 focus:border-gold focus:ring-2 focus:ring-gold/40"
+              className="w-full appearance-none rounded-full border border-line-strong bg-surface py-3 pe-4 ps-11 text-sm font-semibold text-ink shadow-card outline-none transition-all duration-300 focus:border-gold focus:ring-2 focus:ring-gold/40"
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -187,7 +187,7 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
               {cat.name}
             </button>
           ))}
-          <span aria-hidden="true" className="mx-1 w-px shrink-0 bg-primary/10" />
+          <span aria-hidden="true" className="mx-1 w-px shrink-0 bg-line-strong" />
           <button
             type="button"
             onClick={() => setQuickFilter(quickFilter === "new" ? "" : "new")}
@@ -205,7 +205,7 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
         </div>
 
         {/* السعر والتوفر */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-dashed border-primary/10 pt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-dashed border-line pt-4">
           <div className="flex items-center gap-2 text-sm">
             <span className="text-xs font-bold text-mist">السعر:</span>
             <input
@@ -217,7 +217,7 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
               onChange={(event) => setMinPrice(event.target.value)}
               placeholder={`من ${priceFloor}`}
               aria-label="أدنى سعر"
-              className="w-24 rounded-full border border-primary/15 bg-cream px-4 py-2 text-sm font-semibold outline-none transition-all focus:border-gold focus:ring-2 focus:ring-gold/40"
+              className="w-24 rounded-full border border-line-strong bg-page px-4 py-2 text-sm font-semibold outline-none transition-all focus:border-gold focus:ring-2 focus:ring-gold/40"
             />
             <span className="text-mist">—</span>
             <input
@@ -229,7 +229,7 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
               onChange={(event) => setMaxPrice(event.target.value)}
               placeholder={`إلى ${priceCeiling}`}
               aria-label="أعلى سعر"
-              className="w-24 rounded-full border border-primary/15 bg-cream px-4 py-2 text-sm font-semibold outline-none transition-all focus:border-gold focus:ring-2 focus:ring-gold/40"
+              className="w-24 rounded-full border border-line-strong bg-page px-4 py-2 text-sm font-semibold outline-none transition-all focus:border-gold focus:ring-2 focus:ring-gold/40"
             />
             <span className="text-xs text-mist">درهم</span>
           </div>
@@ -243,14 +243,14 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
             />
             <span
               aria-hidden="true"
-              className="grid size-5 place-items-center rounded-md border border-primary/25 bg-white transition-all duration-300 peer-checked:border-gold peer-checked:bg-gradient-to-br peer-checked:from-gold peer-checked:to-gold-deep [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100"
+              className="grid size-5 place-items-center rounded-md border border-line-strong bg-surface transition-all duration-300 peer-checked:border-gold peer-checked:bg-gradient-to-br peer-checked:from-gold peer-checked:to-gold-deep [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100"
             >
               <Check className="size-3.5 text-primary transition-opacity" strokeWidth={3.5} />
             </span>
             المتوفر فقط
           </label>
 
-          <p className="ms-auto text-xs font-bold text-secondary" aria-live="polite">
+          <p className="ms-auto text-xs font-bold text-accent" aria-live="polite">
             {booksCountLabel(results.length)} من أصل {books.length}
           </p>
 
@@ -272,7 +272,7 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
         {results.length > 0 ? (
           <BookGrid books={results} />
         ) : (
-          <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-primary/20 bg-white/60 px-6 py-20 text-center">
+          <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-line-strong bg-surface/60 px-6 py-20 text-center">
             <span className="grid size-16 place-items-center rounded-full bg-sand text-mist">
               <BookX className="size-7" aria-hidden="true" />
             </span>

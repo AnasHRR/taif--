@@ -18,16 +18,16 @@ export default function CartPageClient() {
   if (!hydrated) {
     return (
       <div className="grid gap-4" aria-busy="true" aria-label="جاري تحميل السلة">
-        <div className="h-32 animate-pulse rounded-3xl bg-white shadow-card" />
-        <div className="h-32 animate-pulse rounded-3xl bg-white shadow-card" />
-        <div className="h-56 animate-pulse rounded-3xl bg-white shadow-card" />
+        <div className="h-32 animate-pulse rounded-3xl bg-surface shadow-card" />
+        <div className="h-32 animate-pulse rounded-3xl bg-surface shadow-card" />
+        <div className="h-56 animate-pulse rounded-3xl bg-surface shadow-card" />
       </div>
     );
   }
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-5 rounded-3xl border border-dashed border-primary/20 bg-white/70 px-8 py-16 text-center shadow-card">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-5 rounded-3xl border border-dashed border-line-strong bg-surface/70 px-8 py-16 text-center shadow-card">
         <span className="grid size-20 place-items-center rounded-full bg-sand text-mist">
           <ShoppingBag className="size-9" aria-hidden="true" />
         </span>
@@ -53,7 +53,7 @@ export default function CartPageClient() {
       {/* قائمة الكتب */}
       <section aria-label="محتويات السلة">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-extrabold text-primary">
+          <h2 className="font-display text-lg font-extrabold text-heading">
             كتبك المختارة
             <span className="ms-2 rounded-full bg-gold/25 px-2.5 py-0.5 align-middle text-xs font-bold text-gold-deep">
               {booksCountLabel(count)}
@@ -81,7 +81,7 @@ export default function CartPageClient() {
           {items.map(({ book, quantity }) => (
             <li
               key={book.id}
-              className="flex gap-4 rounded-3xl border border-primary/8 bg-white p-4 shadow-card sm:items-center sm:gap-6 sm:p-5"
+              className="flex gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card sm:items-center sm:gap-6 sm:p-5"
             >
               <Link href={getBookPath(book)} className="block w-20 shrink-0 sm:w-24">
                 <BookCover book={book} size="xs" className="rounded-lg shadow-card" />
@@ -91,20 +91,20 @@ export default function CartPageClient() {
                 <div className="min-w-0">
                   <Link
                     href={getBookPath(book)}
-                    className="line-clamp-1 font-display text-base font-extrabold text-ink transition-colors hover:text-secondary"
+                    className="line-clamp-1 font-display text-base font-extrabold text-ink transition-colors hover:text-accent"
                   >
                     {book.title}
                   </Link>
                   <p className="line-clamp-1 text-xs text-mist">{book.author}</p>
-                  <p className="mt-1.5 text-sm font-bold text-secondary">{formatPrice(book.price)} للنسخة</p>
+                  <p className="mt-1.5 text-sm font-bold text-accent">{formatPrice(book.price)} للنسخة</p>
                 </div>
 
                 <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                  <div className="flex items-center rounded-full border border-primary/15 bg-cream">
+                  <div className="flex items-center rounded-full border border-line-strong bg-page">
                     <button
                       type="button"
                       onClick={() => updateQuantity(book.id, quantity + 1)}
-                      className="grid size-10 place-items-center rounded-full text-primary transition-colors hover:bg-sand"
+                      className="grid size-10 place-items-center rounded-full text-heading transition-colors hover:bg-sand"
                       aria-label={`زيادة كمية ${book.title}`}
                     >
                       <Plus className="size-4" aria-hidden="true" />
@@ -116,7 +116,7 @@ export default function CartPageClient() {
                       type="button"
                       onClick={() => updateQuantity(book.id, quantity - 1)}
                       disabled={quantity <= 1}
-                      className="grid size-10 place-items-center rounded-full text-primary transition-colors hover:bg-sand disabled:opacity-35"
+                      className="grid size-10 place-items-center rounded-full text-heading transition-colors hover:bg-sand disabled:opacity-35"
                       aria-label={`إنقاص كمية ${book.title}`}
                     >
                       <Minus className="size-4" aria-hidden="true" />
@@ -124,7 +124,7 @@ export default function CartPageClient() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <p className="font-display text-lg font-black text-primary">
+                    <p className="font-display text-lg font-black text-heading">
                       {formatPrice(book.price * quantity)}
                     </p>
                     <button
@@ -145,8 +145,8 @@ export default function CartPageClient() {
 
       {/* الخلاصة والنموذج */}
       <div className="grid gap-6 lg:sticky lg:top-28">
-        <section aria-label="ملخص الطلب" className="rounded-3xl border border-primary/8 bg-white p-6 shadow-card">
-          <h2 className="font-display text-lg font-extrabold text-primary">ملخص الطلب</h2>
+        <section aria-label="ملخص الطلب" className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+          <h2 className="font-display text-lg font-extrabold text-heading">ملخص الطلب</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <dt className="text-mist">المجموع الفرعي ({booksCountLabel(count)})</dt>
@@ -159,13 +159,13 @@ export default function CartPageClient() {
               </dt>
               <dd className="font-bold text-gold-deep">يُحدَّد عند التواصل</dd>
             </div>
-            <div className="flex items-center justify-between border-t border-dashed border-primary/15 pt-3">
-              <dt className="font-display text-base font-extrabold text-primary">المجموع الإجمالي</dt>
+            <div className="flex items-center justify-between border-t border-dashed border-line-strong pt-3">
+              <dt className="font-display text-base font-extrabold text-heading">المجموع الإجمالي</dt>
               <dd className="font-display text-2xl font-black text-gradient-gold">{formatPrice(total)}</dd>
             </div>
           </dl>
 
-          <div className="mt-5 border-t border-dashed border-primary/15 pt-4">
+          <div className="mt-5 border-t border-dashed border-line-strong pt-4">
             <SecureShareButton
               kind="cart"
               items={items}
@@ -177,9 +177,9 @@ export default function CartPageClient() {
 
         <section
           aria-label="بيانات الطلب"
-          className="rounded-3xl border border-primary/8 bg-white p-6 shadow-card"
+          className="rounded-3xl border border-line bg-surface p-6 shadow-card"
         >
-          <h2 className="font-display text-lg font-extrabold text-primary">بيانات التوصيل</h2>
+          <h2 className="font-display text-lg font-extrabold text-heading">بيانات التوصيل</h2>
           <p className="mt-1 text-xs leading-5 text-mist">
             املأ الحقول التالية وسنجهّز رسالتك تلقائياً لإرسالها عبر واتساب.
           </p>

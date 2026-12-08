@@ -114,7 +114,7 @@ export default function SecureShareButton({
               <div className="flex items-center justify-between gap-3">
                 <label
                   htmlFor={fieldId}
-                  className="flex items-center gap-1.5 text-xs font-extrabold text-primary"
+                  className="flex items-center gap-1.5 text-xs font-extrabold text-heading"
                 >
                   <Link2 className="size-3.5 text-gold-deep" aria-hidden="true" />
                   الرابط المشفّر جاهز — انسخه كاملاً
@@ -133,7 +133,7 @@ export default function SecureShareButton({
                   value={url}
                   dir="ltr"
                   onFocus={(event) => event.currentTarget.select()}
-                  className="w-full flex-1 resize-none break-all rounded-xl border border-primary/15 bg-white px-3 py-2 font-mono text-[11px] leading-5 text-ink/80 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+                  className="w-full flex-1 resize-none break-all rounded-xl border border-line-strong bg-surface px-3 py-2 font-mono text-[11px] leading-5 text-ink/80 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
                 />
                 <button
                   type="button"

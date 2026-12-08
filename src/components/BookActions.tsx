@@ -24,23 +24,23 @@ export default function BookActions({ book }: BookActionsProps) {
   return (
     <div className="flex flex-wrap items-center gap-3.5">
       {/* منتقي الكمية */}
-      <div className="flex items-center rounded-full border border-primary/15 bg-white shadow-card">
+      <div className="flex items-center rounded-full border border-line-strong bg-surface shadow-card">
         <button
           type="button"
           onClick={() => setQuantity((value) => Math.min(value + 1, 99))}
-          className="grid size-12 place-items-center rounded-full text-primary transition-colors hover:bg-sand"
+          className="grid size-12 place-items-center rounded-full text-heading transition-colors hover:bg-sand"
           aria-label="زيادة الكمية"
         >
           <Plus className="size-4.5" aria-hidden="true" />
         </button>
-        <span className="min-w-10 text-center font-display text-lg font-extrabold text-primary" aria-live="polite">
+        <span className="min-w-10 text-center font-display text-lg font-extrabold text-heading" aria-live="polite">
           {quantity}
         </span>
         <button
           type="button"
           onClick={() => setQuantity((value) => Math.max(value - 1, 1))}
           disabled={quantity <= 1}
-          className="grid size-12 place-items-center rounded-full text-primary transition-colors hover:bg-sand disabled:opacity-35"
+          className="grid size-12 place-items-center rounded-full text-heading transition-colors hover:bg-sand disabled:opacity-35"
           aria-label="إنقاص الكمية"
         >
           <Minus className="size-4.5" aria-hidden="true" />

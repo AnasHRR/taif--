@@ -70,12 +70,12 @@ export default function HeaderSearch({ open, onClose }: HeaderSearchProps) {
         className="absolute inset-0 bg-primary/70 backdrop-blur-sm"
       />
       <div className="shell relative pt-20 sm:pt-28">
-        <div className="mx-auto max-w-xl overflow-hidden rounded-3xl bg-cream shadow-luxe">
+        <div className="mx-auto max-w-xl overflow-hidden rounded-3xl bg-page shadow-luxe">
           <div className="p-4 sm:p-5">
             <SearchBar value={query} onChange={setQuery} onSubmit={goToAll} autoFocus />
           </div>
 
-          <div className="max-h-[50vh] overflow-y-auto border-t border-primary/10 px-2 py-2">
+          <div className="max-h-[50vh] overflow-y-auto border-t border-line px-2 py-2">
             {query.trim().length >= 2 ? (
               results.length > 0 ? (
                 <ul>
@@ -95,7 +95,7 @@ export default function HeaderSearch({ open, onClose }: HeaderSearchProps) {
                           </span>
                           <span className="block truncate text-xs text-mist">{book.author}</span>
                         </span>
-                        <span className="shrink-0 font-display text-sm font-bold text-secondary">
+                        <span className="shrink-0 font-display text-sm font-bold text-accent">
                           {formatPrice(book.price)}
                         </span>
                       </Link>
@@ -119,7 +119,7 @@ export default function HeaderSearch({ open, onClose }: HeaderSearchProps) {
             <button
               type="button"
               onClick={goToAll}
-              className="flex w-full items-center justify-center gap-2 border-t border-primary/10 bg-sand/60 px-5 py-3.5 text-sm font-bold text-primary transition-colors hover:bg-gold/30"
+              className="flex w-full items-center justify-center gap-2 border-t border-line bg-sand/60 px-5 py-3.5 text-sm font-bold text-heading transition-colors hover:bg-gold/30"
             >
               عرض كل النتائج
               <CornerDownLeft className="size-4" aria-hidden="true" />

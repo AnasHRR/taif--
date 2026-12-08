@@ -28,7 +28,7 @@ export default function ScrollRow({ children, label }: ScrollRowProps) {
         <button
           type="button"
           onClick={() => scroll("next")}
-          className="grid size-10 place-items-center rounded-full border border-primary/15 bg-white text-primary shadow-card transition-all duration-300 hover:border-gold hover:bg-gold hover:text-primary"
+          className="grid size-10 place-items-center rounded-full border border-line-strong bg-surface text-heading shadow-card transition-all duration-300 hover:border-gold hover:bg-gold hover:text-primary"
           aria-label="الكتب التالية"
         >
           <ChevronLeft className="size-5" aria-hidden="true" />
@@ -36,7 +36,7 @@ export default function ScrollRow({ children, label }: ScrollRowProps) {
         <button
           type="button"
           onClick={() => scroll("prev")}
-          className="grid size-10 place-items-center rounded-full border border-primary/15 bg-white text-primary shadow-card transition-all duration-300 hover:border-gold hover:bg-gold hover:text-primary"
+          className="grid size-10 place-items-center rounded-full border border-line-strong bg-surface text-heading shadow-card transition-all duration-300 hover:border-gold hover:bg-gold hover:text-primary"
           aria-label="الكتب السابقة"
         >
           <ChevronRight className="size-5" aria-hidden="true" />

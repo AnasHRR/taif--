@@ -158,31 +158,31 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
       />
 
       {/* مسار التنقل */}
-      <div className="border-b border-primary/8 bg-white/60">
+      <div className="border-b border-line bg-surface/60">
         <nav aria-label="مسار التنقل" className="shell py-4">
           <ol className="flex flex-wrap items-center gap-1.5 text-xs text-mist">
             <li>
-              <Link href="/" className="transition-colors hover:text-secondary">
+              <Link href="/" className="transition-colors hover:text-accent">
                 الرئيسية
               </Link>
             </li>
             <li className="flex items-center gap-1.5">
               <ChevronLeft className="size-3 text-gold-deep" aria-hidden="true" />
-              <Link href="/library" className="transition-colors hover:text-secondary">
+              <Link href="/library" className="transition-colors hover:text-accent">
                 جميع الكتب
               </Link>
             </li>
             {category ? (
               <li className="flex items-center gap-1.5">
                 <ChevronLeft className="size-3 text-gold-deep" aria-hidden="true" />
-                <Link href={`/explore/${category.slug}`} className="transition-colors hover:text-secondary">
+                <Link href={`/explore/${category.slug}`} className="transition-colors hover:text-accent">
                   {category.name}
                 </Link>
               </li>
             ) : null}
             <li className="flex items-center gap-1.5">
               <ChevronLeft className="size-3 text-gold-deep" aria-hidden="true" />
-              <span aria-current="page" className="font-bold text-primary">
+              <span aria-current="page" className="font-bold text-heading">
                 {book.title}
               </span>
             </li>
@@ -213,14 +213,14 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
             {category ? (
               <Link
                 href={`/explore/${category.slug}`}
-                className="inline-flex items-center gap-1.5 rounded-full bg-secondary/8 px-3.5 py-1.5 text-xs font-bold text-secondary transition-colors hover:bg-secondary hover:text-cream"
+                className="inline-flex items-center gap-1.5 rounded-full bg-secondary/8 px-3.5 py-1.5 text-xs font-bold text-accent transition-colors hover:bg-secondary hover:text-cream"
               >
                 <Tag className="size-3.5" aria-hidden="true" />
                 {category.name}
               </Link>
             ) : null}
 
-            <h1 className="mt-4 font-display text-3xl font-black leading-snug text-primary sm:text-4xl sm:leading-normal">
+            <h1 className="mt-4 font-display text-3xl font-black leading-snug text-heading sm:text-4xl sm:leading-normal">
               {book.title}
             </h1>
             <p className="mt-2 text-lg text-mist">
@@ -234,7 +234,7 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
             </div>
 
             {/* السعر والتوفر */}
-            <div className="mt-7 flex flex-wrap items-center gap-4 rounded-3xl border border-primary/8 bg-white p-5 shadow-card sm:gap-6">
+            <div className="mt-7 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-surface p-5 shadow-card sm:gap-6">
               <div className="flex items-baseline gap-2.5">
                 <span className="font-display text-4xl font-black text-gradient-gold" dir="rtl">
                   {formatPrice(book.price)}
@@ -273,7 +273,7 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
               {metaRows.map((row) => (
                 <div
                   key={row.label}
-                  className="rounded-2xl border border-primary/8 bg-white px-4 py-3.5 shadow-card"
+                  className="rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-card"
                 >
                   <dt className="flex items-center gap-1.5 text-[11px] font-bold text-mist">
                     <row.icon className="size-3.5 text-gold-deep" aria-hidden="true" />
@@ -293,7 +293,7 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
             <div className="mt-7 flex max-w-2xl items-start gap-3 rounded-2xl border border-gold/30 bg-gold/10 p-4">
               <MessageCircle className="mt-0.5 size-5 shrink-0 text-gold-deep" aria-hidden="true" />
               <p className="text-xs leading-6 text-ink/75">
-                <strong className="font-bold text-primary">الطلب يتم حصرياً عبر واتساب.</strong>{" "}
+                <strong className="font-bold text-heading">الطلب يتم حصرياً عبر واتساب.</strong>{" "}
                 أضف الكتاب إلى السلة وأتمم طلبك من صفحة السلة، أو اطلبه مباشرة من هنا — تأكيد التوفر
                 وتفاصيل التوصيل والدفع تتم في المحادثة.
               </p>

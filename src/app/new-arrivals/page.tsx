@@ -62,7 +62,7 @@ export default function NewArrivalsPage() {
         crumbs={[{ href: "/", label: "الرئيسية" }, { label: "الكتب الجديدة" }]}
       />
       <div className="shell py-14 sm:py-16">
-        <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-white shadow-card" />}>
+        <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-surface shadow-card" />}>
           <BooksBrowser books={allBooks} presetFilter="new" />
         </Suspense>
       </div>

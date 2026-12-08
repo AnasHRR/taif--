@@ -12,6 +12,13 @@ import CartOverlays from "@/components/CartOverlays";
 import WhatsAppButton from "@/components/WhatsAppButton";
 
 /**
+ * يُطبَّق قبل أول رسم: يقرأ الثيم المحفوظ (أو تفضيل النظام) ويضيف
+ * الصنف `.dark` على <html>، فلا يظهر الموقع بلون خاطئ ثم ينقلب.
+ * السكربت صغير ومضمّن (بدون طلب شبكة) ويعمل حتى لو تعطّل التخزين.
+ */
+const themeScript = `(function(){try{var s=localStorage.getItem("taif-theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
+
+/**
  * Arabic fonts via next/font (instead of @fontsource CSS imports):
  * - display: swap prevents invisible text while the font loads (FCP).
  * - adjustFontFallback generates size-adjusted fallback metrics so the
@@ -122,7 +129,7 @@ export const viewport: Viewport = {
   themeColor: "#24102f",
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -136,6 +143,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // extension-caused hydration errors; it does not silence real app diffs.
     <html lang="ar" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning className={`${cairo.variable} ${tajawal.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
@@ -145,7 +153,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
-      <body suppressHydrationWarning className="flex min-h-screen flex-col bg-cream font-sans text-ink antialiased">
+      <body suppressHydrationWarning className="flex min-h-screen flex-col bg-page font-sans text-ink antialiased">
         <CartProvider>
           <Header />
           <main id="main-content" className="flex-1">

@@ -49,13 +49,13 @@ export default function ShoppingCart() {
       {/* اللوحة */}
       <aside
         className={cx(
-          "absolute inset-y-0 left-0 flex w-[min(26.25rem,94vw)] flex-col bg-cream shadow-luxe transition-transform duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)]",
+          "absolute inset-y-0 left-0 flex w-[min(26.25rem,94vw)] flex-col bg-page shadow-luxe transition-transform duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)]",
           isOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {/* رأس الدرج */}
-        <div className="flex items-center justify-between border-b border-primary/10 px-5 py-4">
-          <h2 className="flex items-center gap-2.5 font-display text-lg font-extrabold text-primary">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="flex items-center gap-2.5 font-display text-lg font-extrabold text-heading">
             <ShoppingBag className="size-5 text-gold-deep" aria-hidden="true" />
             سلة المشتريات
             {count > 0 ? (
@@ -98,7 +98,7 @@ export default function ShoppingCart() {
           <>
             <ul className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
               {items.map(({ book, quantity }) => (
-                <li key={book.id} className="flex gap-3.5 rounded-2xl bg-white p-3 shadow-card">
+                <li key={book.id} className="flex gap-3.5 rounded-2xl bg-surface p-3 shadow-card">
                   <Link href={getBookPath(book)} onClick={closeCart} className="block w-16 shrink-0">
                     <BookCover book={book} size="xs" className="rounded-md shadow-card" />
                   </Link>
@@ -108,7 +108,7 @@ export default function ShoppingCart() {
                         <Link
                           href={getBookPath(book)}
                           onClick={closeCart}
-                          className="line-clamp-1 font-display text-sm font-bold text-ink transition-colors hover:text-secondary"
+                          className="line-clamp-1 font-display text-sm font-bold text-ink transition-colors hover:text-accent"
                         >
                           {book.title}
                         </Link>
@@ -124,7 +124,7 @@ export default function ShoppingCart() {
                       </button>
                     </div>
                     <div className="mt-auto flex items-center justify-between pt-2">
-                      <div className="flex items-center rounded-full border border-primary/12 bg-cream">
+                      <div className="flex items-center rounded-full border border-line bg-page">
                         <button
                           type="button"
                           onClick={() => updateQuantity(book.id, quantity - 1)}
@@ -146,7 +146,7 @@ export default function ShoppingCart() {
                           <Plus className="size-3.5" aria-hidden="true" />
                         </button>
                       </div>
-                      <p className="font-display text-sm font-extrabold text-primary">
+                      <p className="font-display text-sm font-extrabold text-heading">
                         {formatPrice(book.price * quantity)}
                       </p>
                     </div>
@@ -156,10 +156,10 @@ export default function ShoppingCart() {
             </ul>
 
             {/* الخلاصة */}
-            <div className="border-t border-primary/10 bg-white px-5 py-5">
+            <div className="border-t border-line bg-surface px-5 py-5">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-ink">المجموع الفرعي</span>
-                <span className="font-display text-xl font-black text-primary">{formatPrice(total)}</span>
+                <span className="font-display text-xl font-black text-heading">{formatPrice(total)}</span>
               </div>
               <p className="mt-1.5 text-xs leading-5 text-mist">
                 تكلفة التوصيل وتأكيد التوفر تُحدَّدان عند إتمام الطلب عبر واتساب.
@@ -175,7 +175,7 @@ export default function ShoppingCart() {
                 <button
                   type="button"
                   onClick={closeCart}
-                  className="rounded-full border border-primary/15 px-6 py-3 text-sm font-bold text-primary transition-colors hover:bg-sand"
+                  className="rounded-full border border-line-strong px-6 py-3 text-sm font-bold text-heading transition-colors hover:bg-sand"
                 >
                   متابعة التسوق
                 </button>

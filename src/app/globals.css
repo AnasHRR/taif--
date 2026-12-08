@@ -16,6 +16,14 @@
   --color-ink: #25212b;
   --color-mist: #6e6780;
 
+  /* رموز دلالية تُبدَّل قيمها في الوضع الداكن (انظر قسم "الوضع الداكن") */
+  --color-page: #faf8f3;
+  --color-surface: #ffffff;
+  --color-heading: #24102f;
+  --color-accent: #54266f;
+  --color-line: rgb(36 16 47 / 0.1);
+  --color-line-strong: rgb(36 16 47 / 0.18);
+
   --font-display: var(--font-cairo), "Cairo Variable", "Cairo", "Tajawal", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-tajawal), "Tajawal", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
 
@@ -70,8 +78,14 @@
 /* ------------------------------------------------------------------
    Base
 ------------------------------------------------------------------- */
+/* استراتيجية الوضع الداكن: صنف `.dark` على <html> بدل تفضيل النظام,
+   حتى يتذكّر الموقع اختيار الزائر عبر localStorage. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 html {
   scroll-behavior: smooth;
+  /* يمنع ظهور خلفية بيضاء عند سحب الصفحة (overscroll) في الوضع الداكن */
+  background-color: var(--color-page);
 }
 
 ::selection {
@@ -89,12 +103,12 @@ html {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-cream);
+  background: var(--color-page);
 }
 ::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--color-gold) 55%, var(--color-primary));
   border-radius: 8px;
-  border: 2px solid var(--color-cream);
+  border: 2px solid var(--color-page);
 }
 
 /* ------------------------------------------------------------------
@@ -184,6 +198,40 @@ html {
 /* NOTE: `content-visibility: auto` is intentionally not used here. With a
    guessed `contain-intrinsic-size` it makes tall sections expand as they enter
    the viewport, which is a common source of layout shift. */
+
+/* ------------------------------------------------------------------
+   الوضع الداكن — Dark theme
+   نُبدّل فقط الرموز الدلالية (surface/page/ink/mist…) ولا نمسّ ألوان
+   الهوية: الأقسام البنفسجية الداكنة والذهبي تبقى كما هي في الوضعين.
+   القاعدة خارج الطبقات (unlayered) لتفوز على متغيّرات @theme.
+------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-page: #100a17;
+  --color-surface: #191122;
+  --color-sand: #221830;
+  --color-ink: #ece7f3;
+  --color-mist: #a89dbb;
+  --color-heading: #f6f1fb;
+  --color-accent: #d3aef0;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+
+  --shadow-card: 0 14px 40px -18px rgb(0 0 0 / 0.65);
+  --shadow-luxe: 0 30px 70px -28px rgb(0 0 0 / 0.75);
+}
+
+/* حقل التاريخ/الاختيار الأصلي في المتصفح يتبع color-scheme تلقائياً */
+.dark input,
+.dark textarea,
+.dark select {
+  color-scheme: dark;
+}
 
 /* Reduce GPU cost of decorative blurs on phones (brand colors unchanged) */
 @media (max-width: 1023px) {

@@ -67,7 +67,7 @@ export default function SpecialOffersPage() {
         crumbs={[{ href: "/", label: "الرئيسية" }, { label: "العروض" }]}
       />
       <div className="shell py-14 sm:py-16">
-        <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-white shadow-card" />}>
+        <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-surface shadow-card" />}>
           <BooksBrowser books={allBooks} presetFilter="offers" />
         </Suspense>
       </div>

@@ -30,8 +30,8 @@ export default function SharedPage() {
         <Suspense
           fallback={
             <div className="mx-auto max-w-2xl" aria-busy="true">
-              <div className="h-14 animate-pulse rounded-full bg-white shadow-card" />
-              <div className="mt-5 h-64 animate-pulse rounded-3xl bg-white shadow-card" />
+              <div className="h-14 animate-pulse rounded-full bg-surface shadow-card" />
+              <div className="mt-5 h-64 animate-pulse rounded-3xl bg-surface shadow-card" />
             </div>
           }
         >

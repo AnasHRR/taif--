@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 function BrowserFallback() {
   return (
     <div aria-busy="true">
-      <div className="h-40 animate-pulse rounded-3xl bg-white shadow-card" />
+      <div className="h-40 animate-pulse rounded-3xl bg-surface shadow-card" />
       <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className="aspect-[3/4] animate-pulse rounded-lg bg-sand" />

@@ -45,7 +45,7 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
               </span>
             ) : null}
             {!book.available ? (
-              <span className="rounded-full bg-ink/85 px-2.5 py-1 text-[10px] font-bold text-cream backdrop-blur-sm">
+              <span className="rounded-full bg-primary-deep/85 px-2.5 py-1 text-[10px] font-bold text-cream backdrop-blur-sm">
                 غير متوفر
               </span>
             ) : null}
@@ -64,7 +64,7 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
             href={`/explore/${category.slug}`}
             className={cx(
               "mb-1 w-fit text-[11px] font-bold tracking-wide transition-colors",
-              dark ? "text-gold-light hover:text-gold" : "text-secondary hover:text-gold-deep",
+              dark ? "text-gold-light hover:text-gold" : "text-accent hover:text-gold-deep",
             )}
           >
             {category.name}
@@ -76,7 +76,7 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
             href={getBookPath(book)}
             className={cx(
               "line-clamp-1 transition-colors",
-              dark ? "text-cream group-hover:text-gold-light" : "text-ink group-hover:text-secondary",
+              dark ? "text-cream group-hover:text-gold-light" : "text-ink group-hover:text-accent",
             )}
           >
             {book.title}
@@ -91,7 +91,7 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
           style={{ borderColor: dark ? "rgb(250 248 243 / 0.15)" : "rgb(36 16 47 / 0.1)" }}
         >
           <div className="flex items-baseline gap-1.5">
-            <span className={cx("font-display text-lg font-extrabold", dark ? "text-gold-light" : "text-primary")}>
+            <span className={cx("font-display text-lg font-extrabold", dark ? "text-gold-light" : "text-heading")}>
               {formatPrice(book.price)}
             </span>
             {book.oldPrice ? (

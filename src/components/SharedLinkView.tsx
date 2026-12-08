@@ -76,15 +76,15 @@ export default function SharedLinkView() {
   if (state.status === "loading") {
     return (
       <div className="mx-auto max-w-2xl" aria-busy="true" aria-label="جارٍ فك تشفير الرابط">
-        <div className="h-14 animate-pulse rounded-full bg-white shadow-card" />
-        <div className="mt-5 h-64 animate-pulse rounded-3xl bg-white shadow-card" />
+        <div className="h-14 animate-pulse rounded-full bg-surface shadow-card" />
+        <div className="mt-5 h-64 animate-pulse rounded-3xl bg-surface shadow-card" />
       </div>
     );
   }
 
   if (state.status === "error") {
     return (
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-5 rounded-3xl border border-dashed border-rose-200 bg-white/80 px-8 py-12 text-center shadow-card">
+      <div className="mx-auto flex max-w-lg flex-col items-center gap-5 rounded-3xl border border-dashed border-rose-200 bg-surface/80 px-8 py-12 text-center shadow-card">
         <span className="grid size-16 place-items-center rounded-full bg-rose-50 text-rose-600">
           <AlertTriangle className="size-8" aria-hidden="true" />
         </span>
@@ -157,7 +157,7 @@ export default function SharedLinkView() {
         </span>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-3xl border border-primary/8 bg-white shadow-card">
+      <div className="mt-5 overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
         {isBook ? (
           <div className="grid gap-5 p-5 sm:grid-cols-[9rem_1fr] sm:gap-7 sm:p-7">
             <Link href={getBookPath(first.book)} className="mx-auto block w-32 sm:mx-0 sm:w-full">
@@ -166,7 +166,7 @@ export default function SharedLinkView() {
             <div className="min-w-0 text-center sm:text-start">
               <Link
                 href={getBookPath(first.book)}
-                className="font-display text-xl font-black leading-snug text-primary transition-colors hover:text-secondary sm:text-2xl"
+                className="font-display text-xl font-black leading-snug text-heading transition-colors hover:text-accent sm:text-2xl"
               >
                 {first.book.title}
               </Link>
@@ -177,18 +177,18 @@ export default function SharedLinkView() {
                 <span className="font-display text-2xl font-black text-gradient-gold">
                   {formatPrice(first.book.price)}
                 </span>
-                <span className="rounded-full bg-secondary/8 px-3 py-1 text-xs font-bold text-secondary">
+                <span className="rounded-full bg-secondary/8 px-3 py-1 text-xs font-bold text-accent">
                   الكمية المطلوبة: {first.quantity}
                 </span>
               </div>
-              <p className="mt-3 text-sm font-bold text-primary">
+              <p className="mt-3 text-sm font-bold text-heading">
                 الإجمالي: {formatPrice(first.book.price * first.quantity)}
               </p>
             </div>
           </div>
         ) : (
           <>
-            <ul className="divide-y divide-primary/8">
+            <ul className="divide-y divide-line">
               {payload.items.map(({ book, quantity }) => (
                 <li key={book.id} className="flex gap-3.5 p-4 sm:gap-5 sm:p-5">
                   <Link href={getBookPath(book)} className="block w-16 shrink-0">
@@ -197,7 +197,7 @@ export default function SharedLinkView() {
                   <div className="flex min-w-0 flex-1 flex-col justify-center">
                     <Link
                       href={getBookPath(book)}
-                      className="line-clamp-1 font-display text-sm font-extrabold text-ink transition-colors hover:text-secondary sm:text-base"
+                      className="line-clamp-1 font-display text-sm font-extrabold text-ink transition-colors hover:text-accent sm:text-base"
                     >
                       {book.title}
                     </Link>
@@ -206,13 +206,13 @@ export default function SharedLinkView() {
                       {formatPrice(book.price)} × {quantity}
                     </p>
                   </div>
-                  <p className="self-center font-display text-sm font-black text-primary sm:text-base">
+                  <p className="self-center font-display text-sm font-black text-heading sm:text-base">
                     {formatPrice(book.price * quantity)}
                   </p>
                 </li>
               ))}
             </ul>
-            <div className="flex items-center justify-between border-t border-dashed border-primary/15 bg-cream/60 px-5 py-4">
+            <div className="flex items-center justify-between border-t border-dashed border-line-strong bg-page/60 px-5 py-4">
               <span className="text-sm font-bold text-ink">المجموع الإجمالي</span>
               <span className="font-display text-xl font-black text-gradient-gold">
                 {formatPrice(total)}
@@ -221,7 +221,7 @@ export default function SharedLinkView() {
           </>
         )}
 
-        <div className="grid gap-3 border-t border-primary/8 p-5 sm:p-7">
+        <div className="grid gap-3 border-t border-line p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"

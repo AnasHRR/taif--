@@ -132,8 +132,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         )}
 
         {/* تصنيفات أخرى */}
-        <div className="mt-16 border-t border-primary/10 pt-10 text-center">
-          <h2 className="font-display text-lg font-extrabold text-primary">استكشف أجنحة أخرى</h2>
+        <div className="mt-16 border-t border-line pt-10 text-center">
+          <h2 className="font-display text-lg font-extrabold text-heading">استكشف أجنحة أخرى</h2>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             {categories
               .filter((cat) => cat.slug !== slug)
@@ -142,7 +142,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   key={cat.slug}
                   href={`/explore/${cat.slug}`}
                   className={cx(
-                    "rounded-full border border-primary/15 bg-white px-4.5 py-2 text-xs font-bold text-ink/75 shadow-card",
+                    "rounded-full border border-line-strong bg-surface px-4.5 py-2 text-xs font-bold text-ink/75 shadow-card",
                     "transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:bg-primary hover:text-cream",
                   )}
                 >

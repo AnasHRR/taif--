@@ -108,7 +108,7 @@ export default function HomePage() {
             <div className="mt-14 text-center">
               <Link
                 href="/library"
-                className="group inline-flex items-center gap-2.5 rounded-full border-2 border-primary/20 bg-white px-8 py-3.5 text-sm font-extrabold text-primary shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:bg-primary hover:text-cream"
+                className="group inline-flex items-center gap-2.5 rounded-full border-2 border-line-strong bg-surface px-8 py-3.5 text-sm font-extrabold text-heading shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:bg-primary hover:text-cream"
               >
                 تصفح جميع الكتب
                 <ArrowLeft className="size-4.5 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />

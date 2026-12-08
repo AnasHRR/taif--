@@ -29,10 +29,10 @@ function validate(fields: FormFields): FormErrors {
 
 const inputClass = (hasError?: string) =>
   cx(
-    "w-full rounded-2xl border bg-white px-4 py-3 text-sm text-ink outline-none transition-all duration-300 placeholder:text-mist/60",
+    "w-full rounded-2xl border bg-surface px-4 py-3 text-sm text-ink outline-none transition-all duration-300 placeholder:text-mist/60",
     hasError
       ? "border-rose-400 focus:ring-2 focus:ring-rose-300"
-      : "border-primary/15 focus:border-gold focus:ring-2 focus:ring-gold/40",
+      : "border-line-strong focus:border-gold focus:ring-2 focus:ring-gold/40",
   );
 
 /** نموذج إتمام الطلب — يفتح واتساب برسالة منسقة، ولا يخزن أي بيانات */

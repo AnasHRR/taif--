@@ -11,6 +11,7 @@ import { navLinks } from "@/config/navigation";
 import { buildGreetingMessage, getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/hooks/useCart";
 import { cx } from "@/lib/utils";
+import ThemeToggle from "@/components/ThemeToggle";
 
 /** البحث التفاعلي — يُحمَّل عند الحاجة فقط (ليس في مسار الرسم الأول). */
 const HeaderSearch = dynamic(() => import("@/components/HeaderSearch"), { ssr: false });
@@ -99,8 +100,8 @@ export default function Header() {
         className={cx(
           "sticky top-0 z-50 border-b transition-all duration-500",
           scrolled
-            ? "border-primary/10 bg-cream/95 shadow-card backdrop-blur-md"
-            : "border-transparent bg-cream",
+            ? "border-line bg-page/95 shadow-card backdrop-blur-md"
+            : "border-transparent bg-page",
         )}
       >
         <div className="shell flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
@@ -123,7 +124,7 @@ export default function Header() {
               />
             </span>
             <span className="flex flex-col">
-              <span className="font-display text-xl font-black text-primary transition-colors group-hover:text-secondary sm:text-2xl">
+              <span className="font-display text-xl font-black text-heading transition-colors group-hover:text-accent sm:text-2xl">
                 {storeConfig.name}
               </span>
               <span className="hidden text-[10px] font-medium tracking-[0.22em] text-gold-deep sm:block">
@@ -143,7 +144,7 @@ export default function Header() {
                       href={link.href}
                       className={cx(
                         "relative rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors duration-300",
-                        active ? "text-secondary" : "text-ink/75 hover:text-primary",
+                        active ? "text-accent" : "text-ink/75 hover:text-heading",
                       )}
                     >
                       {link.label}
@@ -163,6 +164,9 @@ export default function Header() {
 
           {/* الإجراءات */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* على الشاشات الصغيرة ينتقل الزر إلى قائمة الجوال توفيراً للمساحة */}
+            <ThemeToggle className="hidden size-10 sm:grid sm:size-11" />
+
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -180,7 +184,7 @@ export default function Header() {
             >
               <ShoppingBasket className="size-5" aria-hidden="true" />
               {count > 0 ? (
-                <span className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-gold px-1 font-display text-[11px] font-black text-primary shadow-gold ring-2 ring-cream">
+                <span className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-gold px-1 font-display text-[11px] font-black text-primary shadow-gold ring-2 ring-page">
                   {count}
                 </span>
               ) : null}
@@ -211,7 +215,7 @@ export default function Header() {
         {/* قائمة الجوال */}
         <div
           className={cx(
-            "grid overflow-hidden border-primary/10 bg-cream/95 transition-all duration-500 ease-out lg:hidden",
+            "grid overflow-hidden border-line bg-page/95 transition-all duration-500 ease-out lg:hidden",
             menuOpen ? "grid-rows-[1fr] border-t" : "grid-rows-[0fr]",
           )}
         >
@@ -226,7 +230,7 @@ export default function Header() {
                       "flex items-center justify-between rounded-2xl px-4 py-3 font-display text-base font-bold transition-colors",
                       isLinkActive(link.href, activePathname ?? "", link.altPaths)
                         ? "bg-primary text-cream"
-                        : "text-ink/80 hover:bg-sand hover:text-primary",
+                        : "text-ink/80 hover:bg-sand hover:text-heading",
                     )}
                   >
                     {link.label}
@@ -236,6 +240,12 @@ export default function Header() {
                   </Link>
                 </li>
               ))}
+              <li className="pt-1">
+                <div className="flex items-center justify-between rounded-2xl px-4 py-2">
+                  <span className="font-display text-base font-bold text-ink/80">الوضع الليلي</span>
+                  <ThemeToggle className="grid size-10 border border-line-strong" />
+                </div>
+              </li>
               <li className="pt-2">
                 <a
                   href={getWhatsAppUrl(buildGreetingMessage())}
