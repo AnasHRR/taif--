@@ -72,10 +72,26 @@ export default function HomePage() {
       <QuoteMarquee />
 
       {/* ─── التصنيفات ─────────────────────────────────────────── */}
-      <section id="categories" className="below-fold scroll-mt-24 py-20 sm:py-24" aria-label="تصنيفات الكتب">
+      <section
+        id="categories"
+        className="below-fold relative isolate scroll-mt-24 overflow-hidden bg-primary-deep py-20 text-cream sm:py-24"
+        aria-label="تصنيفات الكتب"
+      >
+        {/* خلفية الأجنحة: تدرّج بنفسجي ليلي، هالات ذهبية، نجوم وشبكة رفيعة */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute inset-0 bg-[radial-gradient(125%_130%_at_15%_0%,#3d1d52_0%,#24102f_45%,#170a20_100%)]" />
+          <div className="stars-pattern absolute inset-0 opacity-40" />
+          <div className="absolute -top-24 right-[6%] size-72 rounded-full bg-gold/10 blur-3xl" />
+          <div className="absolute -bottom-32 left-[4%] size-80 rounded-full bg-secondary/30 blur-3xl" />
+          <div className="absolute inset-0 opacity-[0.05] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:72px_72px]" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-gold/50 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-l from-transparent via-gold/50 to-transparent" />
+        </div>
+
         <div className="shell">
           <Reveal>
             <SectionHeading
+              tone="dark"
               eyebrow="أجنحة المكتبة"
               title="تصفّح حسب شغفك"
               description="ثمانية أجنحة تحت سقف واحد — لكل قارئ ركنه المفضل في مكتبة طيف."

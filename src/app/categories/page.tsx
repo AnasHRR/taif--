@@ -63,13 +63,23 @@ export default function CategoriesPage() {
         crumbs={[{ href: "/", label: "الرئيسية" }, { label: "التصنيفات" }]}
       />
 
-      <div className="shell py-14 sm:py-16">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {categories.map((category, index) => (
-            <Reveal key={category.slug} delay={(index % 4) * 90}>
-              <CategoryCard category={category} count={counts[category.slug] ?? 0} index={index} />
-            </Reveal>
-          ))}
+      {/* خلفية ناعمة للأجنحة: توهّج ذهبي، هالات بنفسجية وخط ذهبي رفيع */}
+      <div className="relative isolate overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute inset-0 bg-[radial-gradient(85%_60%_at_50%_0%,rgb(201_164_92/0.12),transparent_70%)]" />
+          <div className="absolute inset-x-0 top-0 mx-auto h-px w-2/3 bg-gradient-to-l from-transparent via-gold/40 to-transparent" />
+          <div className="absolute -left-24 top-32 size-72 rounded-full bg-secondary/10 blur-3xl" />
+          <div className="absolute -right-24 bottom-8 size-72 rounded-full bg-gold/10 blur-3xl" />
+        </div>
+
+        <div className="shell py-14 sm:py-16">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {categories.map((category, index) => (
+              <Reveal key={category.slug} delay={(index % 4) * 90}>
+                <CategoryCard category={category} count={counts[category.slug] ?? 0} index={index} />
+              </Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </>
