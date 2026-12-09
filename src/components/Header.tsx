@@ -5,7 +5,24 @@ import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { Menu, MessageCircle, Phone, Search, ShoppingBasket, Truck, X } from "lucide-react";
+import {
+  BookOpen,
+  ChevronLeft,
+  Home,
+  Info,
+  LayoutGrid,
+  Mail,
+  Menu,
+  MessageCircle,
+  Phone,
+  Search,
+  ShoppingBasket,
+  Sparkles,
+  Tag,
+  Truck,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { storeConfig } from "@/config/store";
 import { navLinks } from "@/config/navigation";
 import { buildGreetingMessage, getWhatsAppUrl } from "@/lib/whatsapp";
@@ -15,6 +32,17 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 /** البحث التفاعلي — يُحمَّل عند الحاجة فقط (ليس في مسار الرسم الأول). */
 const HeaderSearch = dynamic(() => import("@/components/HeaderSearch"), { ssr: false });
+
+/** أيقونة لكل رابط تنقّل — تُستخدم في قائمة الجوال بدل الأرقام */
+const navIcons: Record<string, LucideIcon> = {
+  "/": Home,
+  "/library": BookOpen,
+  "/explore": LayoutGrid,
+  "/new-arrivals": Sparkles,
+  "/special-offers": Tag,
+  "/our-story": Info,
+  "/get-in-touch": Mail,
+};
 
 function isLinkActive(href: string, pathname: string, altPaths: string[] = []): boolean {
   if (href.includes("?")) return false;
@@ -66,6 +94,16 @@ export default function Header() {
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  // منع تمرير الصفحة خلف لوحة الجوال المفتوحة
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
 
   return (
     <>
@@ -165,7 +203,7 @@ export default function Header() {
           {/* الإجراءات */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             {/* على الشاشات الصغيرة ينتقل الزر إلى قائمة الجوال توفيراً للمساحة */}
-            <ThemeToggle className="hidden size-10 sm:grid sm:size-11" />
+            <ThemeToggle className="hidden sm:inline-flex" />
 
             <button
               type="button"
@@ -212,55 +250,102 @@ export default function Header() {
           </div>
         </div>
 
-        {/* قائمة الجوال */}
-        <div
+      </header>
+
+      {/* قائمة الجوال — لوحة تنزلق من اليسار إلى اليمين */}
+      <div
+        className={cx(
+          "fixed inset-0 z-[60] lg:hidden",
+          menuOpen ? "pointer-events-auto" : "pointer-events-none",
+        )}
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+      >
+        {/* الخلفية المعتمة خلف اللوحة */}
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={() => setMenuOpen(false)}
+          aria-label="إغلاق القائمة"
           className={cx(
-            "grid overflow-hidden border-line bg-page/95 transition-all duration-500 ease-out lg:hidden",
-            menuOpen ? "grid-rows-[1fr] border-t" : "grid-rows-[0fr]",
+            "absolute inset-0 bg-primary-deep/55 backdrop-blur-sm transition-opacity duration-300",
+            menuOpen ? "opacity-100" : "opacity-0",
+          )}
+        />
+
+        <nav
+          aria-label="قائمة الجوال"
+          className={cx(
+            "absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col bg-page shadow-luxe transition-transform duration-300 ease-out",
+            menuOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
-          <nav aria-label="قائمة الجوال" className="min-h-0">
-            <ul className="shell space-y-1 py-4">
-              {navLinks.map((link, index) => (
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <span className="font-display text-lg font-black text-heading">القائمة</span>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              className="grid size-9 place-items-center rounded-full text-ink/70 transition-colors hover:bg-sand hover:text-heading"
+              aria-label="إغلاق القائمة"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <ul className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+            {navLinks.map((link) => {
+              const Icon = navIcons[link.href] ?? BookOpen;
+              const active = isLinkActive(link.href, activePathname ?? "", link.altPaths);
+              return (
                 <li key={link.href + link.label}>
                   <Link
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
+                    aria-current={active ? "page" : undefined}
                     className={cx(
                       "flex items-center justify-between rounded-2xl px-4 py-3 font-display text-base font-bold transition-colors",
-                      isLinkActive(link.href, activePathname ?? "", link.altPaths)
+                      active
                         ? "bg-primary text-cream"
                         : "text-ink/80 hover:bg-sand hover:text-heading",
                     )}
                   >
-                    {link.label}
-                    <span aria-hidden="true" className="text-xs text-gold">
-                      {String(index + 1).padStart(2, "0")}
+                    <span className="flex items-center gap-3">
+                      <Icon
+                        className={cx("size-5", active ? "text-gold-light" : "text-gold-deep")}
+                        aria-hidden="true"
+                      />
+                      {link.label}
                     </span>
+                    <ChevronLeft
+                      className={cx("size-4", active ? "text-cream/60" : "text-ink/30")}
+                      aria-hidden="true"
+                    />
                   </Link>
                 </li>
-              ))}
-              <li className="pt-1">
-                <div className="flex items-center justify-between rounded-2xl px-4 py-2">
-                  <span className="font-display text-base font-bold text-ink/80">الوضع الليلي</span>
-                  <ThemeToggle className="grid size-10 border border-line-strong" />
-                </div>
-              </li>
-              <li className="pt-2">
-                <a
-                  href={getWhatsAppUrl(buildGreetingMessage())}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-[#25d366] px-4 py-3.5 font-display font-bold text-white shadow-card"
-                >
-                  <MessageCircle className="size-5" aria-hidden="true" />
-                  تواصل معنا عبر واتساب
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </header>
+              );
+            })}
+
+            <li className="pt-1">
+              <div className="flex items-center justify-between rounded-2xl px-4 py-2">
+                <span className="font-display text-base font-bold text-ink/80">الوضع الليلي</span>
+                <ThemeToggle />
+              </div>
+            </li>
+          </ul>
+
+          <div className="border-t border-line p-4">
+            <a
+              href={getWhatsAppUrl(buildGreetingMessage())}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 rounded-2xl bg-[#25d366] px-4 py-3.5 font-display font-bold text-white shadow-card"
+            >
+              <MessageCircle className="size-5" aria-hidden="true" />
+              تواصل معنا عبر واتساب
+            </a>
+          </div>
+        </nav>
+      </div>
 
       <HeaderSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
