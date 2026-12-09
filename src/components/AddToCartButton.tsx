@@ -10,11 +10,19 @@ interface AddToCartButtonProps {
   book: Book;
   /** icon: زر دائري صغير للبطاقات — full: زر كامل مع نص */
   variant?: "icon" | "full";
+  /** gold: للبطاقات فوق خلفية داكنة حتى يبقى الزر واضحاً */
+  tone?: "solid" | "gold";
   quantity?: number;
   className?: string;
 }
 
-export default function AddToCartButton({ book, variant = "icon", quantity = 1, className }: AddToCartButtonProps) {
+export default function AddToCartButton({
+  book,
+  variant = "icon",
+  tone = "solid",
+  quantity = 1,
+  className,
+}: AddToCartButtonProps) {
   const { addItem } = useCart();
 
   if (!book.available) {
@@ -66,8 +74,11 @@ export default function AddToCartButton({ book, variant = "icon", quantity = 1, 
       type="button"
       onClick={() => addItem(toCartBook(book), quantity)}
       className={cx(
-        "grid size-10 place-items-center rounded-full bg-primary text-cream shadow-card",
-        "transition-all duration-300 hover:scale-110 hover:bg-secondary active:scale-95",
+        "grid size-10 place-items-center rounded-full shadow-card",
+        tone === "gold"
+          ? "bg-gold text-primary hover:bg-gold-light hover:shadow-gold"
+          : "bg-primary text-cream hover:bg-secondary",
+        "transition-all duration-300 hover:scale-110 active:scale-95",
         className,
       )}
       aria-label={`أضف ${book.title} إلى السلة`}
