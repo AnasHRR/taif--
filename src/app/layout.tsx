@@ -10,6 +10,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartOverlays from "@/components/CartOverlays";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import RevealObserver from "@/components/RevealObserver";
 
 /**
  * يُطبَّق قبل أول رسم: يقرأ الثيم المحفوظ (أو تفضيل النظام) ويضيف
@@ -75,7 +76,7 @@ const englishKeywords = [
 const googleVerification =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
   process.env.GOOGLE_SITE_VERIFICATION ||
-  "ugmCHmAbZBwR91-fOpkiwok0XbsmLEEiBVkTSZjChzQ";
+  "vToa0-ek-87Kihl1CF3mEQpcn0pTUdVFnEXfZzTTQxY";
 
 export const metadata: Metadata = {
   metadataBase: new URL(storeConfig.siteUrl),
@@ -162,6 +163,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Footer />
           <CartOverlays />
           <WhatsAppButton />
+          <RevealObserver />
         </CartProvider>
       </body>
     </html>

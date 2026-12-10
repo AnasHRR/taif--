@@ -4,6 +4,7 @@ import type { Book } from "@/data/books";
 import { getCategoryBySlug } from "@/data/categories";
 import { cx, discountPercent, formatPrice } from "@/lib/utils";
 import { getBookPath } from "@/lib/book-tokens";
+import { toCartBook } from "@/lib/cart";
 import BookCover from "@/components/BookCover";
 import AddToCartButton from "@/components/AddToCartButton";
 import RatingStars from "@/components/RatingStars";
@@ -20,6 +21,16 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
   const discount = discountPercent(book.price, book.oldPrice);
   const dark = theme === "dark";
   const bookPath = getBookPath(book);
+  // لقطات مصغّرة لمكوّنات العميل (الغلاف والزر): تُقلّل ما يُسلسَل إلى
+  // المتصفح داخل حِمل RSC بدل إرسال الوصف والصفحات والناشر والتقييم.
+  const cartBook = { ...toCartBook(book), available: book.available };
+  const coverBook = {
+    id: book.id,
+    title: book.title,
+    author: book.author,
+    category: book.category,
+    image: book.image,
+  };
 
   return (
     <article
@@ -41,7 +52,7 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
       <Link href={bookPath} className="relative block p-2 outline-none" aria-label={`تفاصيل كتاب ${book.title}`}>
         <div className="relative overflow-hidden rounded-xl">
           <BookCover
-            book={book}
+            book={coverBook}
             size="sm"
             className={cx(
               "shadow-card transition-transform duration-700 ease-out group-hover:scale-[1.03]",
@@ -147,7 +158,7 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
               {formatPrice(book.price)}
             </span>
           </div>
-          <AddToCartButton book={book} variant="icon" tone={dark ? "gold" : "solid"} />
+          <AddToCartButton book={cartBook} variant="icon" tone={dark ? "gold" : "solid"} />
         </div>
       </div>
     </article>

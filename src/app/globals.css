@@ -181,6 +181,15 @@ html {
   transform: none;
 }
 
+/* بلا JavaScript: لا مراقب يكشف المحتوى، لذا يظهر مباشرة */
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;

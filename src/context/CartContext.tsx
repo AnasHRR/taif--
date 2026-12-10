@@ -42,6 +42,25 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+/**
+ * الإجراءات وحدها في سياق منفصل مستقل الهوية.
+ *
+ * تستهلك أزرار «أضف إلى السلة» هذه الإجراءات فقط؛ لو قرأت السياق الكامل
+ * لأُعيد رسم كل زر في الشبكة (57 زراً في صفحة الكتب) عند أي تغيير في
+ * السلة (إضافة، فتح الدرج، إشعار). هذا السياق لا تتغيّر قيمته أبداً.
+ */
+export interface CartActions {
+  addItem: (book: CartBook, quantity?: number) => void;
+  removeItem: (bookId: string) => void;
+  updateQuantity: (bookId: string, quantity: number) => void;
+  clearCart: () => void;
+  openCart: () => void;
+  closeCart: () => void;
+  dismissToast: () => void;
+}
+
+const CartActionsContext = createContext<CartActions | null>(null);
+
 const STORAGE_KEY = "taif-cart-v2";
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -158,13 +177,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items, count, total, hydrated, addItem, removeItem, updateQuantity, clearCart, isOpen, openCart, closeCart, toast, dismissToast],
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  const actions = useMemo<CartActions>(
+    () => ({ addItem, removeItem, updateQuantity, clearCart, openCart, closeCart, dismissToast }),
+    [addItem, removeItem, updateQuantity, clearCart, openCart, closeCart, dismissToast],
+  );
+
+  return (
+    <CartActionsContext.Provider value={actions}>
+      <CartContext.Provider value={value}>{children}</CartContext.Provider>
+    </CartActionsContext.Provider>
+  );
 }
 
 export function useCartContext(): CartContextValue {
   const context = useContext(CartContext);
   if (!context) {
     throw new Error("useCart must be used within <CartProvider>");
+  }
+  return context;
+}
+
+/** الإجراءات الثابتة فقط — لا تُسبب إعادة رسم عند تغيّر السلة */
+export function useCartActions(): CartActions {
+  const context = useContext(CartActionsContext);
+  if (!context) {
+    throw new Error("useCartActions must be used within <CartProvider>");
   }
   return context;
 }

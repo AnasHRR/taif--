@@ -61,7 +61,11 @@ export default function BookCover({ book, size = "sm", className }: BookCoverPro
         <img
           src={book.image}
           alt={`غلاف كتاب ${book.title} للمؤلف ${book.author}`}
-          loading={size === "lg" || size === "hero" ? "eager" : "lazy"}
+          // React 19 emits <link rel="preload"> for every eager <img>, so only
+          // the book-detail cover (the real LCP image) is eager. The decorative
+          // covers in the CTA banner sit at the bottom of the page — loading
+          // them eagerly made them compete with the LCP image on mobile.
+          loading={size === "lg" ? "eager" : "lazy"}
           decoding="async"
           onError={() => setImageFailed(true)}
           className="size-full object-cover"

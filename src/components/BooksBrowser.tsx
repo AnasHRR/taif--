@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BookX, Check, RotateCcw, SlidersHorizontal } from "lucide-react";
 import type { Book } from "@/data/books";
@@ -64,6 +64,10 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
   const [maxPrice, setMaxPrice] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
 
+  // البحث يظل فورياً في الحقل، بينما تُصفّى الشبكة (٥٧ بطاقة) بأولوية
+  // منخفضة — يمنع تجمّد الكتابة على الأجهزة الضعيفة (INP).
+  const deferredQuery = useDeferredValue(query);
+
   // مزامنة مع رابط جديد (مثلاً من شريط البحث أو قائمة التصنيفات)؛ بدون باراميتر filter نعود للفلتر المبدئي
   useEffect(() => {
     const params = new URLSearchParams(paramsString);
@@ -83,7 +87,7 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
   }, [books]);
 
   const results = useMemo(() => {
-    const trimmed = query.trim();
+    const trimmed = deferredQuery.trim();
     const min = minPrice === "" ? null : Number(minPrice);
     const max = maxPrice === "" ? null : Number(maxPrice);
 
@@ -119,7 +123,7 @@ export default function BooksBrowser({ books, presetFilter }: BooksBrowserProps)
         sorted.sort((a, b) => Number(b.featured) - Number(a.featured) || b.rating - a.rating);
     }
     return sorted;
-  }, [books, query, category, quickFilter, sort, minPrice, maxPrice, onlyAvailable]);
+  }, [books, deferredQuery, category, quickFilter, sort, minPrice, maxPrice, onlyAvailable]);
 
   const hasActiveFilters =
     query.trim() !== "" ||

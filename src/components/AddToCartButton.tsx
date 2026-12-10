@@ -1,13 +1,17 @@
 "use client";
 
 import { ShoppingBasket, Ban } from "lucide-react";
-import type { Book } from "@/data/books";
-import { toCartBook } from "@/lib/cart";
-import { useCart } from "@/hooks/useCart";
+import { toCartBook, type CartBook } from "@/lib/cart";
+import { useCartActions } from "@/context/CartContext";
 import { cx } from "@/lib/utils";
 
 interface AddToCartButtonProps {
-  book: Book;
+  /**
+   * الحد الأدنى من بيانات الكتاب فقط — يُسلسَل في حِمل RSC عند تمريره من
+   * مكوّن خادم، لذا لا نرسل الوصف والصفحات والناشر وغيرها لزرٍّ يحتاج
+   * الاسم والسعر والمعرّف فحسب.
+   */
+  book: CartBook & { available: boolean };
   /** icon: زر دائري صغير للبطاقات — full: زر كامل مع نص */
   variant?: "icon" | "full";
   /** gold: للبطاقات فوق خلفية داكنة حتى يبقى الزر واضحاً */
@@ -23,7 +27,8 @@ export default function AddToCartButton({
   quantity = 1,
   className,
 }: AddToCartButtonProps) {
-  const { addItem } = useCart();
+  // سياق الإجراءات الثابت: لا يُعاد رسم الزر عند تغيّر محتوى السلة
+  const { addItem } = useCartActions();
 
   if (!book.available) {
     return variant === "icon" ? (

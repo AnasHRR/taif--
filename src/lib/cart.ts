@@ -13,7 +13,7 @@ export type CartBook = Pick<
   "id" | "slug" | "title" | "author" | "category" | "price" | "oldPrice" | "image"
 >;
 
-export function toCartBook(book: Book): CartBook {
+export function toCartBook(book: CartBookInput): CartBook {
   return {
     id: book.id,
     slug: book.slug,
@@ -25,6 +25,12 @@ export function toCartBook(book: Book): CartBook {
     ...(book.image ? { image: book.image } : {}),
   };
 }
+
+/**
+ * أدنى شكل مقبول في toCartBook — يكفي أن يحمل حقول السلة،
+ * لذا يعمل مع Book الكامل ومع اللقطة المصغّرة الممرَّرة إلى الأزرار.
+ */
+export type CartBookInput = CartBook & { available?: boolean };
 
 export function isCartBook(value: unknown): value is CartBook {
   if (typeof value !== "object" || value === null) return false;

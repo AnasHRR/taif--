@@ -46,9 +46,12 @@ const nextConfig: NextConfig = {
   experimental: {
     // Tree-shake the icon set so mobile JS only ships the icons actually used.
     optimizePackageImports: ["lucide-react"],
-    // Inline the page CSS into the prerendered HTML: removes the render-blocking
-    // stylesheet request (≈80 ms on mobile) for these fully static pages.
-    inlineCss: true,
+    // Keep the stylesheet external (fingerprinted + immutable-cached) instead of
+    // inlining it. Inlining puts the 96 KB CSS into every prerendered page *and*
+    // again, escaped, into the RSC flight payload: measured 1.23 MB → 0.94 MB of
+    // HTML per page and 47 KB gzip per page. One cached request is far cheaper
+    // than re-downloading the CSS inside every navigation's HTML.
+    inlineCss: false,
   },
   
 async headers() {
