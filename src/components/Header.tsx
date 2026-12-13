@@ -6,6 +6,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import {
+  BookMarked,
   BookOpen,
   ChevronLeft,
   Home,
@@ -27,6 +28,7 @@ import { storeConfig } from "@/config/store";
 import { navLinks } from "@/config/navigation";
 import { buildGreetingMessage, getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/hooks/useCart";
+import { useLibrary } from "@/context/LibraryContext";
 import { cx } from "@/lib/utils";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -55,6 +57,7 @@ function isLinkActive(href: string, pathname: string, altPaths: string[] = []): 
 export default function Header() {
   const pathname = usePathname();
   const { count, openCart } = useCart();
+  const { count: libraryCount } = useLibrary();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -205,6 +208,20 @@ export default function Header() {
             {/* على الشاشات الصغيرة ينتقل الزر إلى قائمة الجوال توفيراً للمساحة */}
             <ThemeToggle className="hidden sm:inline-flex" />
 
+            <Link
+              href="/my-library"
+              className="relative hidden size-10 place-items-center rounded-full text-ink/80 transition-all duration-300 hover:bg-primary hover:text-cream sm:grid sm:size-11"
+              aria-label={`مكتبتي — ${libraryCount} كتب محفوظة`}
+              title="مكتبتي"
+            >
+              <BookMarked className="size-5" aria-hidden="true" />
+              {libraryCount > 0 ? (
+                <span className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-gold px-1 font-display text-[11px] font-black text-primary shadow-gold ring-2 ring-page">
+                  {libraryCount}
+                </span>
+              ) : null}
+            </Link>
+
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -324,6 +341,38 @@ export default function Header() {
                 </li>
               );
             })}
+
+            <li>
+              <Link
+                href="/my-library"
+                onClick={() => setMenuOpen(false)}
+                aria-current={activePathname === "/my-library" ? "page" : undefined}
+                className={cx(
+                  "flex items-center justify-between rounded-2xl px-4 py-3 font-display text-base font-bold transition-colors",
+                  activePathname === "/my-library"
+                    ? "bg-primary text-cream"
+                    : "text-ink/80 hover:bg-sand hover:text-heading",
+                )}
+              >
+                <span className="flex items-center gap-3">
+                  <BookMarked
+                    className={cx(
+                      "size-5",
+                      activePathname === "/my-library" ? "text-gold-light" : "text-gold-deep",
+                    )}
+                    aria-hidden="true"
+                  />
+                  مكتبتي
+                </span>
+                {libraryCount > 0 ? (
+                  <span className="grid min-w-6 place-items-center rounded-full bg-gold px-1.5 py-0.5 font-display text-[11px] font-black text-primary">
+                    {libraryCount}
+                  </span>
+                ) : (
+                  <ChevronLeft className="size-4 text-ink/30" aria-hidden="true" />
+                )}
+              </Link>
+            </li>
 
             <li className="pt-1">
               <div className="flex items-center justify-between rounded-2xl px-4 py-2">

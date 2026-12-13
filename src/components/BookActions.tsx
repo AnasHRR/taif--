@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { MessageCircle, Minus, Plus } from "lucide-react";
+import { BookMarked, MessageCircle, Minus, Plus } from "lucide-react";
 import type { Book } from "@/data/books";
 import AddToCartButton from "@/components/AddToCartButton";
+import BookLibraryControls from "@/components/library/BookLibraryControls";
 import SecureShareButton from "@/components/SecureShareButton";
 import CopyBookLinkButton from "@/components/CopyBookLinkButton";
 import { getBookPath } from "@/lib/book-tokens";
@@ -22,8 +23,9 @@ export default function BookActions({ book }: BookActionsProps) {
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-3.5">
-      {/* منتقي الكمية */}
+    <div>
+      <div className="flex flex-wrap items-center gap-3.5">
+        {/* منتقي الكمية */}
       <div className="flex items-center rounded-full border border-line-strong bg-surface shadow-card">
         <button
           type="button"
@@ -63,12 +65,22 @@ export default function BookActions({ book }: BookActionsProps) {
 
       <CopyBookLinkButton path={getBookPath(book)} />
 
-      <SecureShareButton
-        kind="book"
-        items={[{ book, quantity }]}
-        label="مشاركة برابط مشفّر"
-        whatsappIntro={`طالع هذا الكتاب من مكتبة طيف: «${book.title}» — ${book.author}`}
-      />
+        <SecureShareButton
+          kind="book"
+          items={[{ book, quantity }]}
+          label="مشاركة برابط مشفّر"
+          whatsappIntro={`طالع هذا الكتاب من مكتبة طيف: «${book.title}» — ${book.author}`}
+        />
+      </div>
+
+      {/* رفّ الزائر الشخصي */}
+      <div className="mt-4 rounded-2xl border border-line bg-page/55 p-3.5">
+        <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-extrabold text-mist">
+          <BookMarked className="size-3.5 text-gold-deep" aria-hidden="true" />
+          احفظ الكتاب في مكتبتك وتابع حالة قراءتك
+        </p>
+        <BookLibraryControls bookId={book.id} title={book.title} />
+      </div>
     </div>
   );
 }

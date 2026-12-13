@@ -6,10 +6,12 @@ import "./globals.css";
 import { storeConfig } from "@/config/store";
 import { getOrganizationSchema, getWebSiteSchema } from "@/lib/schema";
 import { CartProvider } from "@/context/CartContext";
+import { LibraryProvider } from "@/context/LibraryContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartOverlays from "@/components/CartOverlays";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import AssistantWidget from "@/components/assistant/AssistantWidget";
 import RevealObserver from "@/components/RevealObserver";
 
 /**
@@ -156,14 +158,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body suppressHydrationWarning className="flex min-h-screen flex-col bg-page font-sans text-ink antialiased">
         <CartProvider>
-          <Header />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <CartOverlays />
-          <WhatsAppButton />
-          <RevealObserver />
+          <LibraryProvider>
+            <Header />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+            <CartOverlays />
+            <WhatsAppButton />
+            <AssistantWidget />
+            <RevealObserver />
+          </LibraryProvider>
         </CartProvider>
       </body>
     </html>

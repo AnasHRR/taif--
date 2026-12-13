@@ -7,6 +7,7 @@ import { getBookPath } from "@/lib/book-tokens";
 import { toCartBook } from "@/lib/cart";
 import BookCover from "@/components/BookCover";
 import AddToCartButton from "@/components/AddToCartButton";
+import SaveBookButton from "@/components/library/SaveBookButton";
 import RatingStars from "@/components/RatingStars";
 
 interface BookCardProps {
@@ -47,6 +48,14 @@ export default function BookCard({ book, theme = "light", className }: BookCardP
       <span
         aria-hidden="true"
         className="absolute inset-x-0 top-0 z-20 h-[2px] origin-right scale-x-0 bg-gradient-to-l from-gold-light via-gold to-gold-deep transition-transform duration-500 ease-out group-hover:scale-x-100"
+      />
+
+      {/* حفظ سريع في المكتبة — يظهر عند التحويم، ودائماً على اللمس */}
+      <SaveBookButton
+        bookId={book.id}
+        title={book.title}
+        tone="overlay"
+        className="absolute start-2 top-1/2 z-30 -translate-y-1/2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-visible:opacity-100 max-sm:opacity-100"
       />
 
       <Link href={bookPath} className="relative block p-2 outline-none" aria-label={`تفاصيل كتاب ${book.title}`}>
