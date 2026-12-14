@@ -10,7 +10,11 @@ const quotes = [
 /** شريط اقتباسات متحرك عن القراءة */
 export default function QuoteMarquee() {
   return (
-    <div className="relative overflow-hidden border-y border-gold/25 bg-primary py-4" aria-hidden="true">
+    <div
+      data-motion-gate=""
+      className="relative overflow-hidden border-y border-gold/25 bg-primary py-4"
+      aria-hidden="true"
+    >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-primary to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-primary to-transparent" />
       <div dir="ltr" className="flex w-max animate-marquee gap-14">

@@ -45,7 +45,7 @@ export default function Hero() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-primary text-cream">
+      <section data-motion-gate="" className="relative overflow-hidden bg-primary text-cream">
       {/* خلفية كونية — عنصر LCP: نقدّم نسخة WebP مضغوطة ومناسبة للشاشة
           (16/27/65/132 ك.ب بدل صورة واحدة ثقيلة) مع أبعاد ثابتة لتفادي CLS. */}
       <div className="absolute inset-0">

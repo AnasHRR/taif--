@@ -190,6 +190,21 @@ html {
   }
 }
 
+/* Continuous decorative animations (marquee, twinkling stars, floating covers)
+   tick on the compositor in every frame — measured as the main scroll-jank
+   source. They now run only while their section is on screen: <RevealObserver>
+   adds `.motion-on` from a shared IntersectionObserver. Paused animations cost
+   nothing. Without JavaScript the page stays readable (decorations static). */
+[data-motion-gate]:not(.motion-on) * {
+  animation-play-state: paused !important;
+}
+
+@media (scripting: none) {
+  [data-motion-gate] * {
+    animation-play-state: running !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { getCategoryBySlug } from "@/data/categories";
 import type { Book } from "@/data/books";
 import { cx } from "@/lib/utils";
@@ -43,33 +44,78 @@ const imprintSizes = {
 };
 
 /**
+ * عرض الغلاف الفعلي لكل حجم — يُمرَّر إلى `sizes` كي يطلب المتصفح أصغر
+ * مقاس يكفي (بدل تحميل صورة الناشر الأصلية بعرض 1000px وتصغيرها).
+ */
+const coverSizes = {
+  xs: "96px",
+  sm: "(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 280px",
+  lg: "(max-width: 640px) 78vw, 420px",
+  hero: "240px",
+};
+
+/**
  * غلاف كتاب فاخر مرسوم برمجياً: تدرّج لوني من هوية التصنيف،
  * إطار ذهبي مذهّب، نجمة زخرفية، وكعب يميني كما في الكتب العربية.
  */
 export default function BookCover({ book, size = "sm", className }: BookCoverProps) {
   const [imageFailed, setImageFailed] = useState(false);
+  // شبكة أمان: إذا رفض خادم الصور صورة الناشر، نجرّب الرابط الأصلي مرة واحدة
+  // قبل الرجوع إلى الغلاف المرسوم.
+  const [useOriginalFile, setUseOriginalFile] = useState(false);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const category = getCategoryBySlug(book.category);
   const palette = category?.palette ?? { from: "#24102f", to: "#54266f" };
   const patternId = `cover-stars-${book.id}`;
   const hasImage = Boolean(book.image && book.image.trim().length > 0 && !imageFailed);
 
+  const advanceFallback = useCallback(() => {
+    if (useOriginalFile) setImageFailed(true);
+    else setUseOriginalFile(true);
+  }, [useOriginalFile]);
+
+  // An image that already failed during the static HTML phase fires `error`
+  // before hydration, so React's onError never sees it. Checking the element
+  // once after mount keeps the designed fallback cover instead of an empty box.
+  useEffect(() => {
+    const element = frameRef.current?.querySelector("img");
+    if (element && element.complete && element.naturalWidth === 0) advanceFallback();
+  }, [advanceFallback, useOriginalFile]);
+
   if (hasImage) {
     return (
       <div
+        ref={frameRef}
         className={cx("relative aspect-[3/4] w-full select-none overflow-hidden rounded-lg bg-primary-deep", className)}
       >
-        <img
-          src={book.image}
-          alt={`غلاف كتاب ${book.title} للمؤلف ${book.author}`}
-          // React 19 emits <link rel="preload"> for every eager <img>, so only
-          // the book-detail cover (the real LCP image) is eager. The decorative
-          // covers in the CTA banner sit at the bottom of the page — loading
-          // them eagerly made them compete with the LCP image on mobile.
-          loading={size === "lg" ? "eager" : "lazy"}
-          decoding="async"
-          onError={() => setImageFailed(true)}
-          className="size-full object-cover"
-        />
+        {useOriginalFile ? (
+          // eslint-disable-next-line @next/next/no-img-element -- last-resort retry of the publisher's original URL
+          <img
+            src={book.image}
+            alt={`غلاف كتاب ${book.title} للمؤلف ${book.author}`}
+            referrerPolicy="no-referrer"
+            // React 19 emits <link rel="preload"> for every eager <img>, so only
+            // the book-detail cover (the real LCP image) is eager. The decorative
+            // covers in the CTA banner sit at the bottom of the page — loading
+            // them eagerly made them compete with the LCP image on mobile.
+            loading={size === "lg" ? "eager" : "lazy"}
+            decoding="async"
+            onError={() => setImageFailed(true)}
+            className="size-full object-cover"
+          />
+        ) : (
+          <Image
+            src={book.image as string}
+            alt={`غلاف كتاب ${book.title} للمؤلف ${book.author}`}
+            fill
+            sizes={coverSizes[size]}
+            loading={size === "lg" ? "eager" : "lazy"}
+            fetchPriority={size === "lg" ? "high" : "low"}
+            decoding="async"
+            onError={() => setUseOriginalFile(true)}
+            className="object-cover"
+          />
+        )}
       </div>
     );
   }
