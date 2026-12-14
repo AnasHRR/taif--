@@ -87,6 +87,15 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/my-library"
+                className="inline-flex items-center gap-2 font-bold text-gold-light transition-all duration-300 hover:gap-3"
+              >
+                <span aria-hidden="true" className="size-1 rotate-45 bg-gold" />
+                مكتبتي
+              </Link>
+            </li>
           </ul>
         </nav>
 
