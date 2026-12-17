@@ -8,8 +8,13 @@ import { usePathname } from "next/navigation";
  *
  * IntersectionObserver مشترك واحد بدل عشرات المراقبات على الأجهزة الضعيفة،
  * ويُعاد مسح العناصر الجديدة عند كل تنقّل (التخطيط لا يُعاد تركيبه).
+ *
+ * وله مهمة ثانية: تشغيل الحركات الزخرفية المستمرة (النجوم، الشريط المتحرك،
+ * الكتب الطافية) فقط عندما يكون قسمها على الشاشة. الحركة المستمرة خارج
+ * الشاشة تظل تشغل المُركِّب في كل إطار — وهذا سبب رئيسي لتقطيع التمرير.
  */
 let sharedObserver: IntersectionObserver | null = null;
+let motionObserver: IntersectionObserver | null = null;
 
 function getSharedObserver(): IntersectionObserver {
   if (sharedObserver) return sharedObserver;
@@ -26,23 +31,46 @@ function getSharedObserver(): IntersectionObserver {
   return sharedObserver;
 }
 
+function getMotionObserver(): IntersectionObserver {
+  if (motionObserver) return motionObserver;
+  // هامش بسيط: تبدأ الحركة قبل ظهور العنصر بقليل فلا تُرى «قفزة» عند الدخول.
+  motionObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle("motion-on", entry.isIntersecting);
+      }
+    },
+    { rootMargin: "160px 0px" },
+  );
+  return motionObserver;
+}
+
 export default function RevealObserver() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const targets = document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)");
-    if (targets.length === 0) return;
+    const hasObserver = typeof IntersectionObserver !== "undefined";
 
-    // شبكة أمان: بيئات بلا IntersectionObserver تعرض المحتوى فوراً
-    if (typeof IntersectionObserver === "undefined") {
-      targets.forEach((element) => element.classList.add("is-visible"));
+    const revealTargets = document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)");
+    const motionTargets = document.querySelectorAll<HTMLElement>("[data-motion-gate]");
+    if (revealTargets.length === 0 && motionTargets.length === 0) return;
+
+    // شبكة أمان: بيئات بلا IntersectionObserver تعرض المحتوى وتشغّل الحركة فوراً
+    if (!hasObserver) {
+      revealTargets.forEach((element) => element.classList.add("is-visible"));
+      motionTargets.forEach((element) => element.classList.add("motion-on"));
       return;
     }
 
-    const observer = getSharedObserver();
-    targets.forEach((element) => observer.observe(element));
+    const revealObserver = getSharedObserver();
+    revealTargets.forEach((element) => revealObserver.observe(element));
+
+    const motion = getMotionObserver();
+    motionTargets.forEach((element) => motion.observe(element));
+
     return () => {
-      targets.forEach((element) => observer.unobserve(element));
+      revealTargets.forEach((element) => revealObserver.unobserve(element));
+      motionTargets.forEach((element) => motion.unobserve(element));
     };
   }, [pathname]);
 

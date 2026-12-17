@@ -37,8 +37,33 @@ const nextConfig: NextConfig = {
         deviceSizes: [320, 384, 480, 640, 828, 1080, 1200],
         imageSizes: [16, 32, 48, 64, 96, 112, 128, 256],
         minimumCacheTTL: 86400,
+        // Next.js 16 requires the allowed quality list to be declared.
+        qualities: [75],
         dangerouslyAllowSVG: false,
         contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+        /**
+         * Book covers are hosted by the publishers. Before this list, every card
+         * downloaded the full-size original (measured 100 KB – 480 KB each).
+         * Through the optimizer a card gets a ~176 px WebP/AVIF derivative.
+         */
+        remotePatterns: [
+          { protocol: "https", hostname: "encrypted-tbn0.gstatic.com" },
+          { protocol: "https", hostname: "m.media-amazon.com" },
+          { protocol: "https", hostname: "cdn.aseeralkotb.com" },
+          { protocol: "https", hostname: "cdn.abjjad.com" },
+          { protocol: "https", hostname: "cdn1.booknode.com" },
+          { protocol: "https", hostname: "cdn.ysk-book.com" },
+          { protocol: "https", hostname: "upload.wikimedia.org" },
+          { protocol: "https", hostname: "imgv2-2-f.scribdassets.com" },
+          { protocol: "https", hostname: "img.arabiyanetwork.ma" },
+          { protocol: "https", hostname: "americanbookworm.com" },
+          { protocol: "https", hostname: "bookhomemaster.com" },
+          { protocol: "https", hostname: "dardawen.com" },
+          { protocol: "https", hostname: "daraltanweer.net" },
+          { protocol: "https", hostname: "scontent.frba4-1.fna.fbcdn.net" },
+          { protocol: "https", hostname: "scontent.frba4-2.fna.fbcdn.net" },
+          { protocol: "https", hostname: "scontent.frba4-3.fna.fbcdn.net" },
+        ],
       },
   compiler: {
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,

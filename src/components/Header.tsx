@@ -139,10 +139,13 @@ export default function Header() {
       {/* الترويسة الرئيسية */}
       <header
         className={cx(
-          "sticky top-0 z-50 border-b transition-all duration-500",
-          scrolled
-            ? "border-line bg-page/95 shadow-card backdrop-blur-md"
-            : "border-transparent bg-page",
+          // `backdrop-blur` + `transition-all` on a sticky full-width bar made the
+          // browser re-blur the whole viewport on every scroll frame (measured:
+          // main source of long tasks while scrolling). The bar is already 95%
+          // opaque, so the blur was nearly invisible — it is removed and only the
+          // colours animate now, which keeps the same look at no scroll cost.
+          "sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-500",
+          scrolled ? "border-line bg-page/95 shadow-card" : "border-transparent bg-page",
         )}
       >
         <div className="shell flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
