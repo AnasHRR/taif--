@@ -29,7 +29,12 @@ export function createAssistantProvider(): AssistantProvider | null {
   }
 
   const apiKey = process.env.AI_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!apiKey) {
+    console.error(
+      "[assistant] AI_API_KEY is not set — add AI_API_KEY (and AI_BASE_URL / AI_MODEL if needed) to the server environment.",
+    );
+    return null;
+  }
 
   return createOpenAICompatibleProvider({
     apiKey,

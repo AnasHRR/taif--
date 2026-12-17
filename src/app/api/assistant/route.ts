@@ -15,10 +15,11 @@ import { createAssistantProvider } from "@/lib/ai/provider";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const MAX_BODY_BYTES = 24_000;
+const MAX_BODY_BYTES = 48_000;
 const MAX_MESSAGES = 10;
-const MAX_MESSAGE_CHARS = 1_200;
-const MAX_TOTAL_CHARS = 7_000;
+const MAX_USER_CHARS = 2_000;
+const MAX_ASSISTANT_CHARS = 3_000;
+const MAX_TOTAL_CHARS = 16_000;
 const MAX_BOOKS = 4;
 const MAX_SUGGESTIONS = 3;
 
@@ -84,10 +85,19 @@ function isSameOrigin(request: Request): boolean {
   if (!origin) return true;
 
   try {
-    const requestHost = new URL(request.url).host;
     const originHost = new URL(origin).host;
-    const publicHost = new URL(storeConfig.siteUrl).host;
-    return originHost === requestHost || originHost === publicHost;
+    const allowedHosts = new Set<string>();
+    try {
+      allowedHosts.add(new URL(request.url).host);
+    } catch {
+      // ignore malformed request URL
+    }
+    // خلف الوكيل (Netlify/CDN) قد يختلف مضيف request.url عن المضيف العلني
+    const forwardedHost = request.headers.get("x-forwarded-host");
+    const host = forwardedHost?.split(",")[0]?.trim() || request.headers.get("host")?.trim();
+    if (host) allowedHosts.add(host);
+    allowedHosts.add(new URL(storeConfig.siteUrl).host);
+    return allowedHosts.has(originHost);
   } catch {
     return false;
   }
@@ -102,7 +112,6 @@ function parseMessages(value: unknown, languageValue: unknown): ParsedMessages |
   if (!Array.isArray(value) || value.length === 0) return null;
 
   const messages: AssistantTurn[] = [];
-  let totalChars = 0;
 
   for (const item of value) {
     if (typeof item !== "object" || item === null) return null;
@@ -110,20 +119,30 @@ function parseMessages(value: unknown, languageValue: unknown): ParsedMessages |
     if (message.role !== "user" && message.role !== "assistant") return null;
     if (typeof message.content !== "string") return null;
 
-    const content = message.content.trim();
-    if (content.length === 0 || content.length > MAX_MESSAGE_CHARS) return null;
+    const raw = message.content.trim();
+    if (raw.length === 0) return null;
 
-    totalChars += content.length;
-    if (totalChars > MAX_TOTAL_CHARS) return null;
-
-    messages.push({ role: message.role, content });
+    // ردود المساعد أطول من رسائل المستخدم — لكل دور حدّه الخاص
+    const limit = message.role === "user" ? MAX_USER_CHARS : MAX_ASSISTANT_CHARS;
+    messages.push({ role: message.role, content: raw.slice(0, limit) });
   }
 
   const recent = messages.slice(-MAX_MESSAGES);
   if (recent.length === 0 || recent[recent.length - 1].role !== "user") return null;
 
+  // نحافظ على أحدث الرسائل فقط إذا تجاوز التاريخ الحد الكلي بدل رفض الطلب كله
+  let totalChars = 0;
+  const kept: AssistantTurn[] = [];
+  for (let index = recent.length - 1; index >= 0; index -= 1) {
+    const turn = recent[index];
+    if (totalChars + turn.content.length > MAX_TOTAL_CHARS) break;
+    totalChars += turn.content.length;
+    kept.unshift(turn);
+  }
+  if (kept.length === 0 || kept[kept.length - 1].role !== "user") return null;
+
   return {
-    messages: recent,
+    messages: kept,
     language: isAssistantLanguage(languageValue) ? languageValue : "auto",
   };
 }
@@ -151,15 +170,25 @@ function parseModelOutput(raw: string): ModelOutput | null {
   } catch {
     const start = cleaned.indexOf("{");
     const end = cleaned.lastIndexOf("}");
-    if (start === -1 || end <= start) return null;
-    try {
-      parsed = JSON.parse(cleaned.slice(start, end + 1));
-    } catch {
-      return null;
+    if (start !== -1 && end > start) {
+      try {
+        parsed = JSON.parse(cleaned.slice(start, end + 1));
+      } catch {
+        parsed = null;
+      }
     }
   }
 
-  if (typeof parsed !== "object" || parsed === null) return null;
+  // بعض المزوّدات تتجاهل وضع JSON وتعيد نصاً عادياً — نعرضه كرد نصي
+  // بدل إفشال المحادثة، مع إبقاء بطاقات الكتب فارغة (لا بيانات مخترعة).
+  if (parsed === null || typeof parsed !== "object") {
+    if (cleaned.startsWith("{") || cleaned.startsWith("[")) return null;
+    const plain = cleaned
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+      .trim()
+      .slice(0, 2_000);
+    return plain ? { reply: plain, bookIds: [], suggestions: [] } : null;
+  }
   const payload = parsed as Record<string, unknown>;
 
   if (typeof payload.reply !== "string") return null;

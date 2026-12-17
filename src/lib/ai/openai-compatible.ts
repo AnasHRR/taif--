@@ -47,14 +47,14 @@ export function createOpenAICompatibleProvider(
   const send = async (
     input: ProviderInput,
     withJsonMode: boolean,
-  ): Promise<Response> => {
+  ): Promise<{ status: number; ok: boolean; payload: ChatCompletionResponse | null; failureText: string }> => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     const onAbort = () => controller.abort();
     input.signal?.addEventListener("abort", onAbort, { once: true });
 
     try {
-      return await fetch(endpoint, {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -77,6 +77,18 @@ export function createOpenAICompatibleProvider(
         signal: controller.signal,
         cache: "no-store",
       });
+
+      if (!response.ok) {
+        const failureText = await response.text().catch(() => "");
+        return { status: response.status, ok: false, payload: null, failureText };
+      }
+
+      try {
+        const payload = (await response.json()) as ChatCompletionResponse;
+        return { status: response.status, ok: true, payload, failureText: "" };
+      } catch {
+        return { status: response.status, ok: false, payload: null, failureText: "invalid JSON" };
+      }
     } finally {
       clearTimeout(timer);
       input.signal?.removeEventListener("abort", onAbort);
@@ -86,38 +98,32 @@ export function createOpenAICompatibleProvider(
   return {
     name: `openai-compatible:${config.model}`,
     async complete(input) {
-      let response = await send(input, config.jsonMode);
+      let result = await send(input, config.jsonMode);
 
       // بعض المزوّدات المتوافقة لا تدعم response_format — نعيد المحاولة مرة
       // واحدة بدونه بدل إفشال التجربة كلها.
-      if (config.jsonMode && (response.status === 400 || response.status === 422)) {
-        const failureText = await response.clone().text();
-        if (failureText.toLowerCase().includes("response_format")) {
-          response = await send(input, false);
-        }
+      if (
+        config.jsonMode &&
+        !result.ok &&
+        (result.status === 400 || result.status === 422) &&
+        result.failureText.toLowerCase().includes("response_format")
+      ) {
+        result = await send(input, false);
       }
 
-      if (!response.ok) {
-        const failureText = await response.text().catch(() => "");
+      if (!result.ok) {
         console.error(
           "[assistant] provider request failed",
-          response.status,
-          failureText.slice(0, 500),
+          result.status,
+          result.failureText.slice(0, 500),
         );
         throw new ProviderRequestError(
           "AI provider returned an error",
-          response.status,
+          result.status,
         );
       }
 
-      let payload: ChatCompletionResponse;
-      try {
-        payload = (await response.json()) as ChatCompletionResponse;
-      } catch {
-        throw new ProviderRequestError("AI provider returned invalid JSON");
-      }
-
-      const content = extractContent(payload).trim();
+      const content = extractContent(result.payload ?? {}).trim();
       if (!content) {
         throw new ProviderRequestError("AI provider returned an empty response");
       }

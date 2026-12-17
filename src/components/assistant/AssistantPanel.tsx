@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import {
   ASSISTANT_LANGUAGES,
+  isAssistantLanguage,
   type AssistantBook,
   type AssistantErrorBody,
   type AssistantErrorCode,
@@ -41,24 +42,108 @@ interface ChatError {
   message: string;
 }
 
+const GREETING_ID = "assistant-greeting";
+/** مفتاح حفظ المحادثة في المتصفح — تبقى بعد إغلاق الصفحة أو إعادة التحميل */
+const STORAGE_KEY = "taif-assistant-v1";
+const MAX_STORED_MESSAGES = 30;
+const TYPING_TICK_MS = 16;
+
 let messageCounter = 0;
 function nextMessageId(): string {
   messageCounter += 1;
-  return `assistant-message-${messageCounter}`;
+  return `m-${Date.now().toString(36)}-${messageCounter}`;
 }
 
 function makeGreeting(language: AssistantLanguage): ChatMessage {
   const dictionary = getAssistantDictionary(language);
   return {
-    id: "assistant-greeting",
+    id: GREETING_ID,
     role: "assistant",
     content: dictionary.welcome,
     suggestions: dictionary.suggestions,
   };
 }
 
+/** نستبعد رسالة الترحيب المحلية من التاريخ المُرسَل إلى الخادم */
 function toTurns(messages: ChatMessage[]): AssistantTurn[] {
-  return messages.map(({ role, content }) => ({ role, content })).slice(-10);
+  return messages
+    .filter((message) => message.id !== GREETING_ID)
+    .map(({ role, content }) => ({ role, content }))
+    .slice(-10);
+}
+
+function isAssistantBook(value: unknown): value is AssistantBook {
+  if (typeof value !== "object" || value === null) return false;
+  const book = value as Record<string, unknown>;
+  return (
+    typeof book.id === "string" &&
+    typeof book.slug === "string" &&
+    typeof book.path === "string" &&
+    book.path.startsWith("/") &&
+    !book.path.startsWith("//") &&
+    typeof book.title === "string" &&
+    typeof book.author === "string" &&
+    typeof book.category === "string" &&
+    typeof book.categoryName === "string" &&
+    typeof book.price === "number" &&
+    typeof book.available === "boolean" &&
+    typeof book.rating === "number"
+  );
+}
+
+function sanitizeMessage(value: unknown): ChatMessage | null {
+  if (typeof value !== "object" || value === null) return null;
+  const raw = value as Record<string, unknown>;
+  if (raw.role !== "user" && raw.role !== "assistant") return null;
+  if (typeof raw.content !== "string" || raw.content.trim().length === 0) return null;
+
+  const message: ChatMessage = {
+    id: typeof raw.id === "string" && raw.id ? raw.id.slice(0, 80) : nextMessageId(),
+    role: raw.role,
+    content: raw.content.slice(0, 2_000),
+  };
+
+  if (message.role === "assistant") {
+    if (Array.isArray(raw.books)) {
+      const books = raw.books.filter(isAssistantBook).slice(0, 4);
+      if (books.length > 0) message.books = books;
+    }
+    if (Array.isArray(raw.suggestions)) {
+      const suggestions = raw.suggestions
+        .filter(
+          (item): item is string =>
+            typeof item === "string" && item.trim().length > 0 && item.length <= 80,
+        )
+        .slice(0, 3);
+      if (suggestions.length > 0) message.suggestions = suggestions;
+    }
+  }
+
+  return message;
+}
+
+function loadStoredConversation(): {
+  language: AssistantLanguage;
+  messages: ChatMessage[];
+} | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const record = parsed as Record<string, unknown>;
+    const language = isAssistantLanguage(record.language) ? record.language : "auto";
+    const list = Array.isArray(record.messages) ? record.messages : [];
+    const messages = list
+      .map(sanitizeMessage)
+      .filter((message): message is ChatMessage => message !== null)
+      .slice(-MAX_STORED_MESSAGES);
+    if (!messages.some((message) => message.role === "user")) return null;
+    return { language, messages };
+  } catch {
+    return null;
+  }
 }
 
 const LANGUAGE_OPTIONS: Record<AssistantLanguage, string> = {
@@ -69,13 +154,21 @@ const LANGUAGE_OPTIONS: Record<AssistantLanguage, string> = {
   en: "English",
 };
 
-/** مساعد طيف — محادثة داخل الجلسة فقط، مع تحقق كامل من ردود الخادم */
+/** مساعد طيف — محادثة محفوظة محلياً مع حركة كتابة للردود واقتراحات من الكتالوج الحقيقي */
 export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [makeGreeting("auto")]);
+  const [restored] = useState(loadStoredConversation);
+  const [messages, setMessages] = useState<ChatMessage[]>(
+    () => restored?.messages ?? [makeGreeting("auto")],
+  );
+  const [language, setLanguage] = useState<AssistantLanguage>(
+    () => restored?.language ?? "auto",
+  );
   const [input, setInput] = useState("");
-  const [language, setLanguage] = useState<AssistantLanguage>("auto");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ChatError | null>(null);
+  // حركة الكتابة: نكشف نص آخر رد مساعد تدريجياً
+  const [typingId, setTypingId] = useState<string | null>(null);
+  const [visibleChars, setVisibleChars] = useState(0);
 
   const dict = getAssistantDictionary(language);
   const titleId = "assistant-dialog-title";
@@ -86,12 +179,36 @@ export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
   const abortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
 
+  const typingMessage = typingId
+    ? messages.find((message) => message.id === typingId)
+    : undefined;
+  const typingText = typingMessage?.content ?? "";
+  const isTyping = Boolean(typingMessage);
+
   useEffect(() => {
+    // إعادة الضبط ضرورية: React يعيد تشغيل الآثار مرتين في وضع التطوير
+    // (Strict Mode)، وبدونها يبقى mountedRef=false فتضيع كل الردود.
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       abortRef.current?.abort("cancelled");
     };
   }, []);
+
+  // حفظ المحادثة محلياً — يستطيع الزائر متابعة محادثته في زيارة قادمة
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          language,
+          messages: messages.slice(-MAX_STORED_MESSAGES),
+        }),
+      );
+    } catch {
+      // التخزين قد يكون معطلاً في المتصفح — نكمل بدون حفظ
+    }
+  }, [messages, language]);
 
   // تغيير اللغة يحدّث الترحيب فقط طالما لم تبدأ محادثة فعلية
   useEffect(() => {
@@ -102,6 +219,38 @@ export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
         : [makeGreeting(language)],
     );
   }, [language]);
+
+  const finishTyping = useCallback(() => {
+    setTypingId(null);
+  }, []);
+
+  // كشف نص الرد المساعد حرفاً بحرف (يحترم تفضيل تقليل الحركة)
+  useEffect(() => {
+    if (!typingId || !typingText) return;
+
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setTypingId(null);
+      return;
+    }
+
+    const total = typingText.length;
+    const step = total > 600 ? 3 : total > 300 ? 2 : 1;
+    let shown = 0;
+
+    const timer = window.setInterval(() => {
+      shown = Math.min(total, shown + step);
+      setVisibleChars(shown);
+      if (shown >= total) {
+        window.clearInterval(timer);
+        setTypingId(null);
+      }
+    }, TYPING_TICK_MS);
+
+    return () => window.clearInterval(timer);
+  }, [typingId, typingText]);
 
   // فتح اللوحة: تركيز، Escape، وقفل تمرير الجوال
   useEffect(() => {
@@ -191,16 +340,17 @@ export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
           return;
         }
 
-        setMessages((previous) => [
-          ...previous,
-          {
-            id: nextMessageId(),
-            role: "assistant",
-            content: data.reply,
-            books: data.books,
-            suggestions: data.suggestions,
-          },
-        ]);
+        const assistantMessage: ChatMessage = {
+          id: nextMessageId(),
+          role: "assistant",
+          content: data.reply,
+          books: Array.isArray(data.books) ? data.books : [],
+          suggestions: Array.isArray(data.suggestions) ? data.suggestions : [],
+        };
+
+        setVisibleChars(0);
+        setTypingId(assistantMessage.id);
+        setMessages((previous) => [...previous, assistantMessage]);
       } catch {
         if (!mountedRef.current) return;
         if (controller.signal.aborted && controller.signal.reason === "cancelled") return;
@@ -230,6 +380,9 @@ export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
       return;
     }
 
+    // إكمال أي رد ما زال يُكتب قبل بدء رسالة جديدة
+    finishTyping();
+
     const userMessage: ChatMessage = {
       id: nextMessageId(),
       role: "user",
@@ -243,6 +396,7 @@ export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
 
   const retry = () => {
     if (pending) return;
+    finishTyping();
     const lastUserIndex = messages.map((message) => message.role).lastIndexOf("user");
     if (lastUserIndex === -1) {
       setError(null);
@@ -253,6 +407,7 @@ export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
 
   const clearChat = () => {
     abortRef.current?.abort("cancelled");
+    finishTyping();
     setMessages([makeGreeting(language)]);
     setInput("");
     setError(null);
@@ -348,26 +503,41 @@ export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
           className="flex-1 space-y-3 overflow-y-auto bg-page px-3.5 py-4"
           aria-live="polite"
           aria-relevant="additions"
+          aria-busy={pending || isTyping}
         >
           {messages.map((message, index) => {
             const isUser = message.role === "user";
             const isLatest = index === messages.length - 1;
+            const isStreaming = !isUser && message.id === typingId;
+            const shownContent = isStreaming
+              ? message.content.slice(0, visibleChars)
+              : message.content;
+            const showExtras = !isStreaming;
+
             return (
               <div key={message.id} className={cx("flex", isUser ? "justify-end" : "justify-start")}>
                 <div className={cx("max-w-[92%]", isUser ? "items-end" : "items-start")}>
                   <div
                     dir="auto"
+                    onClick={isStreaming ? finishTyping : undefined}
                     className={cx(
                       "whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-[13px] leading-7 shadow-card",
                       isUser
                         ? "rounded-ee-md bg-primary text-cream"
                         : "rounded-ss-md border border-line bg-surface text-ink",
+                      isStreaming && "cursor-pointer",
                     )}
                   >
-                    {message.content}
+                    {shownContent}
+                    {isStreaming ? (
+                      <span
+                        aria-hidden="true"
+                        className="ms-0.5 inline-block h-3.5 w-[2px] animate-pulse rounded-full bg-gold align-middle"
+                      />
+                    ) : null}
                   </div>
 
-                  {message.books && message.books.length > 0 ? (
+                  {showExtras && message.books && message.books.length > 0 ? (
                     <div className="mt-2 space-y-2">
                       {message.books.map((book) => (
                         <AssistantBookCard
@@ -385,7 +555,7 @@ export default function AssistantPanel({ open, onClose }: AssistantPanelProps) {
                     </div>
                   ) : null}
 
-                  {!isUser && isLatest && message.suggestions && message.suggestions.length > 0 ? (
+                  {showExtras && !isUser && isLatest && message.suggestions && message.suggestions.length > 0 ? (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {message.suggestions.map((suggestion) => (
                         <button

@@ -136,15 +136,17 @@ export default function HomePage() {
       <section className="below-fold py-20 sm:py-24" aria-label="وصل حديثاً">
         <div className="shell">
           <Reveal>
-            <SectionHeading
-              align="start"
-              eyebrow="رف الوافدين الجدد"
-              title="وصل حديثاً إلى طيف"
-              description="أحدث الإصدارات التي انضمت إلى رفوفنا هذا الموسم."
-            />
-          </Reveal>
-          <Reveal delay={140} className="mt-10">
-            <ScrollRow label="الكتب التي وصلت حديثاً">
+            <ScrollRow
+              label="الكتب التي وصلت حديثاً"
+              header={
+                <SectionHeading
+                  align="start"
+                  eyebrow="رف الوافدين الجدد"
+                  title="وصل حديثاً إلى طيف"
+                  description="أحدث الإصدارات التي انضمت إلى رفوفنا هذا الموسم."
+                />
+              }
+            >
               {newArrivals.map((book) => (
                 <div key={book.id} className="w-44 shrink-0 snap-start sm:w-56">
                   <BookCard book={book} />
@@ -166,7 +168,7 @@ export default function HomePage() {
             <div className="flex flex-col items-center gap-6 text-center">
               <span className="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 font-display text-xs font-black text-primary shadow-gold">
                 <BadgePercent className="size-4" aria-hidden="true" />
-                تخفيضات حتى 25%
+                تخفيضات حتى 35%
               </span>
               <SectionHeading
                 tone="dark"
