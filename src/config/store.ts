@@ -42,7 +42,7 @@ export const storeConfig = {
   currency: { code: "DH", label: "درهم" },
 
   /** رابط الموقع الرسمي للإنتاج */
-  siteUrl: "https://phantomlibrery.netlify.app",
+  siteUrl: "https://phantomlibrary.vercel.app",
 } as const;
 
 export type StoreConfig = typeof storeConfig;

@@ -20,13 +20,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/books`,
+      url: `${baseUrl}/library`,
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/categories`,
+      url: `${baseUrl}/explore`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
